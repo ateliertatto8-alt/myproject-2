@@ -7,7 +7,7 @@
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Lucide Icons -->
-    <script src="assets/images/IMG_7340.JPG"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -15,6 +15,7 @@
                 extend: {
                     colors: {
                         gold: {
+                            300: '#FCD34D',
                             400: '#F59E0B',
                             500: '#D97706',
                             600: '#B45309',
@@ -22,55 +23,123 @@
                     },
                     fontFamily: {
                         sans: ['Kanit', 'sans-serif'],
+                        display: ['Cinzel', 'Kanit', 'serif'],
                     }
                 }
             }
         }
     </script>
-    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Kanit', sans-serif; }
+        body {
+            font-family: 'Kanit', sans-serif;
+            background-color: #09090b;
+            overflow-x: hidden;
+        }
+        /* ซ่อน Scrollbar ของแถบเมนูบนมือถือ */
+        .scrollbar-none::-webkit-scrollbar { display: none; }
+        .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* สลับหน้าพร้อมแอนิเมชัน */
         .page-section { display: none; }
-        .page-section.active { display: block; animation: fadeIn 0.4s ease-in-out; }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(8px); }
+        .page-section.active { display: block; animation: pageFadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
+        @keyframes pageFadeIn {
+            from { opacity: 0; transform: translateY(12px); }
             to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* แสงสีทองวิ่งบนตัวอักษร */
+        .gold-shimmer {
+            background: linear-gradient(90deg, #FDE68A 0%, #F59E0B 35%, #FFFBEB 50%, #D97706 70%, #FDE68A 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmerText 4.5s linear infinite;
+        }
+        @keyframes shimmerText {
+            to { background-position: 200% center; }
+        }
+
+        /* การ์ดเรืองแสงสีทองตามตำแหน่งเมาส์ */
+        .glow-card {
+            position: relative;
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+        .glow-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: radial-gradient(380px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(245, 158, 11, 0.14), transparent 65%);
+            opacity: 0;
+            transition: opacity 0.35s ease;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .glow-card:hover::before { opacity: 1; }
+        .glow-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(245, 158, 11, 0.45);
+            box-shadow: 0 14px 35px -10px rgba(245, 158, 11, 0.15);
+        }
+
+        /* แอนิเมชันลอยขึ้นเมื่อเลื่อนหน้าจอ */
+        .reveal-item {
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal-item.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* เคอร์เซอร์แว่นขยายสำหรับรูปภาพที่กดดูใหญ่ได้ */
+        #page-about img, #page-gallery img, #page-promotions img, #reviewsGrid img {
+            cursor: zoom-in;
         }
     </style>
 </head>
 <body class="bg-zinc-950 text-zinc-100 min-h-screen flex flex-col justify-between selection:bg-amber-500 selection:text-zinc-950">
 
+    <!-- แสงบรรยากาศพื้นหลังแบบ Ambient -->
+    <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div class="absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-amber-500/[0.07] rounded-full blur-[120px]"></div>
+        <div class="absolute bottom-0 right-0 w-[450px] h-[450px] bg-amber-600/[0.05] rounded-full blur-[130px]"></div>
+    </div>
+
     <!-- Header / Navbar -->
-    <header class="bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800/80 sticky top-0 z-50 transition-all">
+    <header class="bg-zinc-950/85 backdrop-blur-xl border-b border-zinc-800/80 sticky top-0 z-50 transition-all shadow-lg shadow-black/40">
         <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
             <!-- Logo -->
-            <a href="javascript:void(0)" onclick="switchPage('home')" class="flex items-center gap-2 group shrink-0">
-                <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-amber-600 to-amber-400 p-[1px] shadow-lg shadow-amber-500/10">
+            <a href="javascript:void(0)" onclick="switchPage('home')" class="flex items-center gap-2.5 group shrink-0">
+                <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-amber-600 via-amber-400 to-amber-200 p-[1.5px] shadow-lg shadow-amber-500/20 group-hover:rotate-12 transition duration-300">
                     <div class="w-full h-full bg-zinc-950 rounded-full flex items-center justify-center">
-                        <span class="text-amber-500 font-bold text-xs group-hover:scale-110 transition">71</span>
+                        <span class="font-display text-amber-400 font-bold text-xs tracking-wider">71</span>
                     </div>
                 </div>
                 <div class="flex flex-col">
-                    <span class="text-sm font-bold tracking-wider text-zinc-100 group-hover:text-amber-500 transition">71's Atelier Tattoo</span>
+                    <span class="font-display text-sm font-bold tracking-wider text-zinc-100 group-hover:text-amber-400 transition">71's Atelier Tattoo</span>
+                    <span class="text-[10px] text-amber-500/80 tracking-widest uppercase hidden sm:block">Private Studio</span>
                 </div>
             </a>
 
             <!-- Navigation Links (รองรับการปัดซ้าย-ขวาบนมือถือ) -->
-            <nav class="flex items-center gap-1 bg-zinc-900/80 p-1 rounded-full border border-zinc-800/80 text-xs overflow-x-auto max-w-[65vw] sm:max-w-none shrink-0 scrollbar-none">
-                <button onclick="switchPage('home')" id="nav-home" class="nav-btn px-3 py-1.5 rounded-full text-amber-400 font-medium bg-zinc-800/80 shadow-sm transition whitespace-nowrap shrink-0">หน้าแรก</button>
+            <nav class="flex items-center gap-1 bg-zinc-900/90 p-1 rounded-full border border-zinc-800/90 text-xs overflow-x-auto max-w-[65vw] sm:max-w-none shrink-0 scrollbar-none shadow-inner">
+                <button onclick="switchPage('home')" id="nav-home" class="nav-btn px-3 py-1.5 rounded-full text-amber-400 font-medium bg-zinc-800/90 shadow-sm transition whitespace-nowrap shrink-0">หน้าแรก</button>
                 <button onclick="switchPage('about')" id="nav-about" class="nav-btn px-3 py-1.5 rounded-full text-zinc-400 hover:text-zinc-100 transition whitespace-nowrap shrink-0">เกี่ยวกับร้าน</button>
                 <button onclick="switchPage('gallery')" id="nav-gallery" class="nav-btn px-3 py-1.5 rounded-full text-zinc-400 hover:text-zinc-100 transition whitespace-nowrap shrink-0">ผลงานสัก</button>
-                <button onclick="switchPage('services')" id="nav-services" class="nav-btn px-3 py-1.5 rounded-full text-zinc-400 hover:text-zinc-100 transition whitespace-nowrap">บริการ & ราคา</button>
+                <button onclick="switchPage('services')" id="nav-services" class="nav-btn px-3 py-1.5 rounded-full text-zinc-400 hover:text-zinc-100 transition whitespace-nowrap shrink-0">บริการ & ราคา</button>
                 <button onclick="switchPage('promotions')" id="nav-promotions" class="nav-btn px-3 py-1.5 rounded-full text-zinc-400 hover:text-zinc-100 transition whitespace-nowrap shrink-0">โปรโมชั่น</button>
                 <button onclick="switchPage('courses')" id="nav-courses" class="nav-btn px-3 py-1.5 rounded-full text-zinc-400 hover:text-zinc-100 transition whitespace-nowrap shrink-0">คอร์สเรียนสัก</button>
-                <button onclick="switchPage('aftercare')" id="nav-aftercare" class="nav-btn px-3 py-1.5 rounded-full text-zinc-400 hover:text-zinc-100 transition whitespace-nowrap">ข้อปฏิบัติก่อนสัก</button>
+                <button onclick="switchPage('aftercare')" id="nav-aftercare" class="nav-btn px-3 py-1.5 rounded-full text-zinc-400 hover:text-zinc-100 transition whitespace-nowrap shrink-0">ข้อปฏิบัติก่อนสัก</button>
                 <button onclick="switchPage('booking')" id="nav-booking" class="nav-btn px-3 py-1.5 rounded-full text-zinc-400 hover:text-zinc-100 transition whitespace-nowrap shrink-0">จองคิว</button>
                 <button onclick="switchPage('contact')" id="nav-contact" class="nav-btn px-3 py-1.5 rounded-full text-zinc-400 hover:text-zinc-100 transition whitespace-nowrap shrink-0">ติดต่อเรา</button>
             </nav>
 
             <!-- Action Button (แสดงเฉพาะจอคอม) -->
-            <button onclick="switchPage('booking')" class="relative hidden md:inline-flex items-center justify-center p-0.5 overflow-hidden text-xs font-semibold rounded-full group bg-gradient-to-br from-amber-500 to-amber-700 shrink-0">
-                <span class="px-3.5 py-1.5 bg-amber-500 rounded-full group-hover:bg-opacity-0 transition duration-300 font-bold flex items-center gap-1 text-zinc-950">
+            <button onclick="switchPage('booking')" class="relative hidden md:inline-flex items-center justify-center p-[1.5px] overflow-hidden text-xs font-semibold rounded-full group bg-gradient-to-r from-amber-400 via-amber-500 to-amber-700 shrink-0 shadow-lg shadow-amber-500/20">
+                <span class="px-4 py-1.5 bg-amber-500 rounded-full group-hover:bg-amber-400 transition duration-300 font-bold flex items-center gap-1.5 text-zinc-950">
                     <i data-lucide="calendar" class="w-3.5 h-3.5"></i> จองคิว
                 </span>
             </button>
@@ -78,511 +147,452 @@
     </header>
     
     <!-- Main Content -->
-    <main class="flex-1">
+    <main class="flex-1 relative z-10">
 
         <!-- 1. HOME SECTION -->
         <section id="page-home" class="page-section active">
             <!-- Hero Banner -->
-            <div class="relative overflow-hidden py-24 md:py-32 px-4 border-b border-zinc-900">
-                <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_radial,_var(--tw-gradient-stops))] from-amber-500/10 via-transparent to-transparent"></div>
+            <div class="relative overflow-hidden py-20 md:py-28 px-4 border-b border-zinc-800/70">
+                <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-amber-500/15 via-zinc-950/20 to-transparent"></div>
                 <div class="max-w-4xl mx-auto text-center relative z-10 space-y-6">
-                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-medium mb-2">
-                        <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-medium backdrop-blur-sm shadow-sm">
+                        <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
                         ร้านสักย่านคลองหก ปทุมธานี (ใกล้ มทร.ธัญบุรี)
                     </div>
-                    <h1 class="text-4xl sm:text-6xl md:text-7xl font-extrabold text-zinc-100 tracking-tight leading-none">
+                    <h1 class="text-4xl sm:text-6xl md:text-7xl font-extrabold text-zinc-100 tracking-tight leading-[1.15]">
                         สร้างสรรค์ศิลปะบนเรือนร่าง <br>
-                        <span class="bg-gradient-to-r from-amber-200 via-amber-400 to-amber-600 bg-clip-text text-transparent">ที่เป็นตัวคุณเอง</span>
+                        <span class="gold-shimmer">ที่เป็นตัวคุณเอง</span>
                     </h1>
-                    <p class="text-zinc-400 text-base sm:text-lg max-w-2xl mx-auto font-light leading-relaxed">
+                    <p class="text-zinc-300 text-base sm:text-lg max-w-2xl mx-auto font-light leading-relaxed">
                         เชี่ยวชาญงาน Custom Design, Fine Line ลายเส้นคมบาง, Minimal สไตล์มินิมอล และ Font อักษร บริการประณีต ใส่ใจทุกรายละเอียด สะอาดปลอดภัย 100%
                     </p>
-                    <div class="flex flex-col sm:flex-row gap-4 justify-center pt-6">
-                        <button onclick="switchPage('booking')" class="bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold px-8 py-3.5 rounded-xl transition-all shadow-xl shadow-amber-500/20 flex items-center justify-center gap-2">
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center pt-4">
+                        <button onclick="switchPage('booking')" class="bg-gradient-to-r from-amber-400 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-zinc-950 font-bold px-8 py-3.5 rounded-xl transition-all shadow-xl shadow-amber-500/25 hover:scale-[1.02] flex items-center justify-center gap-2 cursor-pointer">
                             <i data-lucide="calculator" class="w-5 h-5"></i> ประเมินราคา & จองคิว
                         </button>
-                        <button onclick="switchPage('gallery')" class="border border-zinc-800 bg-zinc-900/50 hover:bg-zinc-900 hover:border-zinc-700 text-zinc-300 font-semibold px-8 py-3.5 rounded-xl transition flex items-center justify-center gap-2">
-                            <i data-lucide="image" class="w-5 h-5"></i> ชมผลงานทั้งหมด
+                        <button onclick="switchPage('gallery')" class="border border-zinc-700/90 bg-zinc-900/70 hover:bg-zinc-800 hover:border-amber-500/50 text-zinc-200 font-semibold px-8 py-3.5 rounded-xl transition-all hover:scale-[1.02] flex items-center justify-center gap-2 backdrop-blur-sm cursor-pointer">
+                            <i data-lucide="image" class="w-5 h-5 text-amber-400"></i> ชมผลงานทั้งหมด (30 ลาย)
                         </button>
+                    </div>
+
+                    <!-- แถบสถิติจุดเด่นย่อย -->
+                    <div class="grid grid-cols-3 gap-3 max-w-lg mx-auto pt-8 border-t border-zinc-800/70 mt-8 text-center">
+                        <div>
+                            <div class="text-lg sm:text-xl font-extrabold text-amber-400">100%</div>
+                            <div class="text-[11px] text-zinc-400">เข็มใหม่แกะกล่องทุกเคส</div>
+                        </div>
+                        <div class="border-x border-zinc-800/80">
+                            <div class="text-lg sm:text-xl font-extrabold text-amber-400">Custom</div>
+                            <div class="text-[11px] text-zinc-400">ออกแบบเฉพาะบุคคล</div>
+                        </div>
+                        <div>
+                            <div class="text-lg sm:text-xl font-extrabold text-amber-400">Private</div>
+                            <div class="text-[11px] text-zinc-400">สตูดิโอส่วนตัวเป็นกันเอง</div>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Features Highlights (5 Cards) -->
-    <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
-    
-    <!-- การ์ดที่ 1: สะอาด ปลอดภัย 100% -->
-    <div class="bg-zinc-900/60 border border-zinc-800/80 p-4 rounded-2xl flex flex-col justify-between">
-        <div class="relative rounded-xl overflow-hidden mb-4 bg-zinc-950 aspect-[3/4]">
-            <video autoplay loop muted playsinline class="w-full h-full object-cover">
-                <source src="assets/docs/snaptik_7670553327314160904_v3.mp4" type="video/mp4">
-            </video>
-        </div>
-        <div class="space-y-2">
-            <h3 class="text-sm font-bold text-zinc-100">สะอาด ปลอดภัย 100%</h3>
-            <p class="text-zinc-400 text-xs leading-relaxed font-light">
-                แกะเข็มใหม่ต่อหน้า อุปกรณ์ผ่านการฆ่าเชื้อด้วยเครื่องมาตรฐาน เปลี่ยนวัสดุสิ้นเปลืองทุกเคส
-            </p>
-        </div>
-    </div>
-
-    <!-- การ์ดที่ 2: Custom Design เฉพาะคุณ -->
-    <div class="bg-zinc-900/60 border border-zinc-800/80 p-4 rounded-2xl flex flex-col justify-between">
-        <div class="relative rounded-xl overflow-hidden mb-4 bg-zinc-950 aspect-[3/4]">
-            <video autoplay loop muted playsinline class="w-full h-full object-cover">
-                <source src="assets/docs/snaptik_7456813160306216210_v3.mp4" type="video/mp4">
-            </video>
-        </div>
-        <div class="space-y-2">
-            <h3 class="text-sm font-bold text-zinc-100">Custom Design เฉพาะคุณ</h3>
-            <p class="text-zinc-400 text-xs leading-relaxed font-light">
-                รับวางแบบ ออกแบบใหม่ตามความต้องการ คุยรายละเอียดและปรับแก้จนกว่าจะพอใจก่อนสักจริง
-            </p>
-        </div>
-    </div>
-
-    <!-- การ์ดที่ 3: ช่างมือเบา ประณีต -->
-    <div class="bg-zinc-900/60 border border-zinc-800/80 p-4 rounded-2xl flex flex-col justify-between">
-        <div class="relative rounded-xl overflow-hidden mb-4 bg-zinc-950 aspect-[3/4]">
-            <video autoplay loop muted playsinline class="w-full h-full object-cover">
-                <source src="assets/docs/snaptik_7531778208157420808_v3.mp4" type="video/mp4">
-            </video>
-        </div>
-        <div class="space-y-2">
-            <h3 class="text-sm font-bold text-zinc-100">ช่างมือเบา ประณีต</h3>
-            <p class="text-zinc-400 text-xs leading-relaxed font-light">
-                เน้นงานเส้นคม ชัด บางเบา รอยแผลหายไว ดูแลให้คำแนะนำทั้งก่อนและหลังการสักอย่างใกล้ชิด
-            </p>
-        </div>
-    </div>
-
-    <!-- การ์ดที่ 4: สีสักมาตรฐานนำเข้า -->
-    <div class="bg-zinc-900/60 border border-zinc-800/80 p-4 rounded-2xl flex flex-col justify-between">
-        <div class="relative rounded-xl overflow-hidden mb-4 bg-zinc-950 aspect-[3/4]">
-            <video autoplay loop muted playsinline class="w-full h-full object-cover">
-                <source src="assets/docs/snaptik_7513921533174238472_v3.mp4" type="video/mp4">
-            </video>
-        </div>
-        <div class="space-y-2">
-            <h3 class="text-sm font-bold text-zinc-100">สีสักมาตรฐานนำเข้า</h3>
-            <p class="text-zinc-400 text-xs leading-relaxed font-light">
-                ใช้สีสักคุณภาพสูง สีติดดี ปลอดภัยต่อผิวหนัง ลายสักสวยงามคงทนระยะยาว
-            </p>
-        </div>
-    </div>
-
-    <!-- การ์ดที่ 5: บรรยากาศเป็นกันเอง -->
-    <div class="bg-zinc-900/60 border border-zinc-800/80 p-4 rounded-2xl flex flex-col justify-between">
-        <div class="relative rounded-xl overflow-hidden mb-4 bg-zinc-950 aspect-[3/4]">
-            <video autoplay loop muted playsinline class="w-full h-full object-cover">
-                <source src="assets/images/snaptik_7674486113083477256_v3.mp4" type="video/mp4">
-            </video>
-        </div>
-        <div class="space-y-2">
-            <h3 class="text-sm font-bold text-zinc-100">บรรยากาศเป็นกันเอง</h3>
-            <p class="text-zinc-400 text-xs leading-relaxed font-light">
-                สตูดิโอสะอาด เป็นส่วนตัว ไม่วุ่นวาย มีที่จอดรถสะดวกสบาย ให้คุณผ่อนคลายตลอดการรับบริการ
-            </p>
-        </div>
-    </div>
-
-</div>
-
-</div>
-
-    <!-- 2. โซนความประทับใจจากลูกค้า + ฟอร์มคอมเมนต์ (พร้อมระบบแนบรูปภาพ) -->
-<div class="max-w-6xl mx-auto px-4 pb-16 space-y-8 border-t border-zinc-800/60 pt-12">
-    <!-- หัวข้อส่วนรีวิว -->
-    <div class="text-center space-y-2">
-        <h2 class="text-2xl sm:text-3xl font-black text-zinc-100 tracking-tight">ความประทับใจจากลูกค้า</h2>
-        <p class="text-xs sm:text-sm text-amber-500 font-medium">ส่วนหนึ่งของรีวิวจากผู้รับบริการจริง</p>
-    </div>
-
-    <!-- ฟอร์มสำหรับพิมพ์คอมเมนต์ และแนบรูป -->
-    <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-5 max-w-xl mx-auto space-y-4 shadow-lg">
-        <h3 class="text-sm font-bold text-zinc-200 flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-amber-500"></span> เขียนรีวิว / แสดงความคิดเห็น
-        </h3>
-        
-        <form id="commentForm" onsubmit="addComment(event)" class="space-y-3">
-            <div>
-                <input type="text" id="commenterName" placeholder="ชื่อของคุณ (เช่น คุณเอ, Customer)" required 
-                    class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-xs text-zinc-200 focus:outline-none focus:border-amber-500 transition">
-            </div>
-            <div>
-                <textarea id="commentText" rows="3" placeholder="แบ่งปันความประทับใจจากการใช้บริการ..." required 
-                    class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-xs text-zinc-200 focus:outline-none focus:border-amber-500 transition resize-none"></textarea>
-            </div>
-            
-            <!-- ปุ่ม/ช่องแนบรูปภาพ -->
-            <div>
-                <label class="block text-xs text-zinc-400 mb-1">แนบรูปภาพผลงาน/รีวิว (ถ้ามี):</label>
-                <input type="file" id="commentImage" accept="image/*" 
-                    class="w-full text-xs text-zinc-400 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-zinc-800 file:text-amber-400 hover:file:bg-zinc-700 cursor-pointer border border-zinc-800/80 rounded-xl bg-zinc-950 p-1">
-            </div>
-
-            <button type="submit" 
-                class="w-full bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold py-2.5 rounded-xl text-xs transition shadow-md cursor-pointer">
-                ส่งความคิดเห็น
-            </button>
-        </form>
-    </div>
-
-    <!-- รายการการ์ดรีวิว -->
-    <div id="reviewsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5">
-        <!-- รีวิวเดิม 1 -->
-        <div class="bg-zinc-900/80 border border-zinc-800/80 rounded-2xl p-6 space-y-4 flex flex-col justify-between">
-            <div class="space-y-3">
-                <div class="flex items-center gap-1 text-amber-400 text-sm">★ ★ ★ ★ ★</div>
-                <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">"ช่างมือเบามาก งานเส้นบางคมกริบตรงตาม Ref ที่ส่งให้ ร้านสะอาด เป็นส่วนตัวมากครับ"</p>
-            </div>
-            <span class="text-[11px] text-zinc-500 font-medium">โดย คุณลูกค้า</span>
-        </div>
-
-        <!-- รีวิวเดิม 2 -->
-        <div class="bg-zinc-900/80 border border-zinc-800/80 rounded-2xl p-6 space-y-4 flex flex-col justify-between">
-            <div class="space-y-3">
-                <div class="flex items-center gap-1 text-amber-400 text-sm">★ ★ ★ ★ ★</div>
-                <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">"สักครั้งแรกแอบกลัวเจ็บ แต่ช่างให้คำปรึกษาดีมาก ใจเย็น แผลแห้งไวมากค่ะ เลิฟเลย!"</p>
-            </div>
-            <span class="text-[11px] text-zinc-500 font-medium">โดย คุณลูกค้า</span>
-        </div>
-
-        <!-- รีวิวเดิม 3 -->
-        <div class="bg-zinc-900/80 border border-zinc-800/80 rounded-2xl p-6 space-y-4 flex flex-col justify-between">
-            <div class="space-y-3">
-                <div class="flex items-center gap-1 text-amber-400 text-sm">★ ★ ★ ★ ★</div>
-                <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">"ออกแบบ Custom ออกมาได้ถูกใจมากครับ แก้แบบให้จนกว่าจะชอบแนะนำเลยครับร้านนี้"</p>
-            </div>
-            <span class="text-[11px] text-zinc-500 font-medium">โดย คุณลูกค้า</span>
-        </div>
-    </div>
-</div>
-
-<!-- Script จัดการการส่งรูปภาพ + คอมเมนต์ -->
-<script>
-    async function addComment(event) {
-        event.preventDefault();
-        const nameInput = document.getElementById('commenterName');
-        const textInput = document.getElementById('commentText');
-        const imageInput = document.getElementById('commentImage');
-
-        const name = nameInput.value.trim();
-        const text = textInput.value.trim();
-        const file = imageInput.files[0];
-
-        if (!name || !text) return;
-
-        let imageDataUrl = '';
-        if (file) {
-            imageDataUrl = await convertFileToBase64(file);
-        }
-
-        const newReview = { name, text, image: imageDataUrl };
-        const savedReviews = JSON.parse(localStorage.getItem('user_reviews') || '[]');
-        savedReviews.unshift(newReview);
-        localStorage.setItem('user_reviews', JSON.stringify(savedReviews));
-
-        renderReviewCard(newReview, true);
-
-        nameInput.value = '';
-        textInput.value = '';
-        imageInput.value = '';
-    }
-
-    // ฟังก์ชันแปลงไฟล์รูปภาพเป็น Base64
-    function convertFileToBase64(file) {
-        return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.readAsDataURL(file);
-            reader.onload = () => resolve(reader.result);
-            reader.onerror = error => reject(error);
-        });
-    }
-
-    function renderReviewCard(review, isNew = false) {
-        const grid = document.getElementById('reviewsGrid');
-        if (!grid) return;
-
-        const card = document.createElement('div');
-        card.className = "bg-zinc-900/80 border border-amber-500/40 rounded-2xl p-6 space-y-4 flex flex-col justify-between";
-        
-        // เช็กว่ามีรูปภาพแนบมาด้วยหรือไม่
-        const imageHtml = review.image ? `
-            <div class="w-full h-48 rounded-xl overflow-hidden border border-zinc-800 bg-zinc-950 mt-2">
-                <img src="${review.image}" alt="รูปภาพรีวิว" class="w-full h-full object-cover">
-            </div>
-        ` : '';
-
-        card.innerHTML = `
-            <div class="space-y-3">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-1 text-amber-400 text-sm">★ ★ ★ ★ ★</div>
-                    ${isNew ? '<span class="text-[10px] bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded-full font-semibold">ใหม่ล่าสุด</span>' : ''}
+            <!-- Features Highlights (5 Video Cards - คง path วิดีโอเดิมทุกไฟล์) -->
+            <div class="max-w-6xl mx-auto px-4 py-14 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-widest text-amber-400">Studio Standards</span>
+                        <h2 class="text-2xl font-bold text-zinc-100 mt-0.5">มาตรฐานความใส่ใจของ 71's Atelier</h2>
+                    </div>
+                    <p class="text-xs text-zinc-400">บรรยากาศการทำงานจริงและความประณีตในทุกขั้นตอน</p>
                 </div>
-                <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">"${escapeHtml(review.text)}"</p>
-                ${imageHtml}
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4">
+                    <!-- การ์ดที่ 1: สะอาด ปลอดภัย 100% -->
+                    <div class="glow-card reveal-item bg-zinc-900/70 border border-zinc-800/90 p-3.5 rounded-2xl flex flex-col justify-between group">
+                        <div class="relative rounded-xl overflow-hidden mb-3.5 bg-zinc-950 aspect-[3/4] border border-zinc-800/80">
+                            <video autoplay loop muted playsinline class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                                <source src="assets/docs/snaptik_7670553327314160904_v3.mp4" type="video/mp4">
+                            </video>
+                            <span class="absolute top-2.5 left-2.5 bg-zinc-950/80 backdrop-blur-md text-amber-400 border border-amber-500/30 text-[10px] font-bold px-2 py-0.5 rounded-full">01</span>
+                        </div>
+                        <div class="space-y-1.5 relative z-10">
+                            <h3 class="text-sm font-bold text-zinc-100 group-hover:text-amber-400 transition">สะอาด ปลอดภัย 100%</h3>
+                            <p class="text-zinc-400 text-xs leading-relaxed font-light">
+                                แกะเข็มใหม่ต่อหน้า อุปกรณ์ผ่านการฆ่าเชื้อด้วยเครื่องมาตรฐาน เปลี่ยนวัสดุสิ้นเปลืองทุกเคส
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- การ์ดที่ 2: Custom Design เฉพาะคุณ -->
+                    <div class="glow-card reveal-item bg-zinc-900/70 border border-zinc-800/90 p-3.5 rounded-2xl flex flex-col justify-between group">
+                        <div class="relative rounded-xl overflow-hidden mb-3.5 bg-zinc-950 aspect-[3/4] border border-zinc-800/80">
+                            <video autoplay loop muted playsinline class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                                <source src="assets/docs/snaptik_7456813160306216210_v3.mp4" type="video/mp4">
+                            </video>
+                            <span class="absolute top-2.5 left-2.5 bg-zinc-950/80 backdrop-blur-md text-amber-400 border border-amber-500/30 text-[10px] font-bold px-2 py-0.5 rounded-full">02</span>
+                        </div>
+                        <div class="space-y-1.5 relative z-10">
+                            <h3 class="text-sm font-bold text-zinc-100 group-hover:text-amber-400 transition">Custom Design เฉพาะคุณ</h3>
+                            <p class="text-zinc-400 text-xs leading-relaxed font-light">
+                                รับวางแบบ ออกแบบใหม่ตามความต้องการ คุยรายละเอียดและปรับแก้จนกว่าจะพอใจก่อนสักจริง
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- การ์ดที่ 3: ช่างมือเบา ประณีต -->
+                    <div class="glow-card reveal-item bg-zinc-900/70 border border-zinc-800/90 p-3.5 rounded-2xl flex flex-col justify-between group">
+                        <div class="relative rounded-xl overflow-hidden mb-3.5 bg-zinc-950 aspect-[3/4] border border-zinc-800/80">
+                            <video autoplay loop muted playsinline class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                                <source src="assets/docs/snaptik_7531778208157420808_v3.mp4" type="video/mp4">
+                            </video>
+                            <span class="absolute top-2.5 left-2.5 bg-zinc-950/80 backdrop-blur-md text-amber-400 border border-amber-500/30 text-[10px] font-bold px-2 py-0.5 rounded-full">03</span>
+                        </div>
+                        <div class="space-y-1.5 relative z-10">
+                            <h3 class="text-sm font-bold text-zinc-100 group-hover:text-amber-400 transition">ช่างมือเบา ประณีต</h3>
+                            <p class="text-zinc-400 text-xs leading-relaxed font-light">
+                                เน้นงานเส้นคม ชัด บางเบา รอยแผลหายไว ดูแลให้คำแนะนำทั้งก่อนและหลังการสักอย่างใกล้ชิด
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- การ์ดที่ 4: สีสักมาตรฐานนำเข้า -->
+                    <div class="glow-card reveal-item bg-zinc-900/70 border border-zinc-800/90 p-3.5 rounded-2xl flex flex-col justify-between group">
+                        <div class="relative rounded-xl overflow-hidden mb-3.5 bg-zinc-950 aspect-[3/4] border border-zinc-800/80">
+                            <video autoplay loop muted playsinline class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                                <source src="assets/docs/snaptik_7513921533174238472_v3.mp4" type="video/mp4">
+                            </video>
+                            <span class="absolute top-2.5 left-2.5 bg-zinc-950/80 backdrop-blur-md text-amber-400 border border-amber-500/30 text-[10px] font-bold px-2 py-0.5 rounded-full">04</span>
+                        </div>
+                        <div class="space-y-1.5 relative z-10">
+                            <h3 class="text-sm font-bold text-zinc-100 group-hover:text-amber-400 transition">สีสักมาตรฐานนำเข้า</h3>
+                            <p class="text-zinc-400 text-xs leading-relaxed font-light">
+                                ใช้สีสักคุณภาพสูง สีติดดี ปลอดภัยต่อผิวหนัง ลายสักสวยงามคงทนระยะยาว
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- การ์ดที่ 5: บรรยากาศเป็นกันเอง -->
+                    <div class="glow-card reveal-item bg-zinc-900/70 border border-zinc-800/90 p-3.5 rounded-2xl flex flex-col justify-between group">
+                        <div class="relative rounded-xl overflow-hidden mb-3.5 bg-zinc-950 aspect-[3/4] border border-zinc-800/80">
+                            <video autoplay loop muted playsinline class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                                <source src="assets/images/snaptik_7674486113083477256_v3.mp4" type="video/mp4">
+                            </video>
+                            <span class="absolute top-2.5 left-2.5 bg-zinc-950/80 backdrop-blur-md text-amber-400 border border-amber-500/30 text-[10px] font-bold px-2 py-0.5 rounded-full">05</span>
+                        </div>
+                        <div class="space-y-1.5 relative z-10">
+                            <h3 class="text-sm font-bold text-zinc-100 group-hover:text-amber-400 transition">บรรยากาศเป็นกันเอง</h3>
+                            <p class="text-zinc-400 text-xs leading-relaxed font-light">
+                                สตูดิโอสะอาด เป็นส่วนตัว ไม่วุ่นวาย มีที่จอดรถสะดวกสบาย ให้คุณผ่อนคลายตลอดการรับบริการ
+                            </p>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <span class="text-[11px] text-amber-400/90 font-medium">โดย ${escapeHtml(review.name)}</span>
-        `;
 
-        grid.prepend(card);
-    }
+            <!-- โซนความประทับใจจากลูกค้า + ฟอร์มคอมเมนต์ (พร้อมระบบแนบรูปภาพ) -->
+            <div class="max-w-6xl mx-auto px-4 pb-16 space-y-8 border-t border-zinc-800/60 pt-12">
+                <div class="text-center space-y-2">
+                    <span class="text-xs font-semibold uppercase tracking-widest text-amber-400">Client Reviews</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-zinc-100 tracking-tight">ความประทับใจจากลูกค้า</h2>
+                    <p class="text-xs sm:text-sm text-zinc-400">ส่วนหนึ่งของรีวิวจากผู้รับบริการจริง (คลิกที่รูปเพื่อดูภาพใหญ่ได้)</p>
+                </div>
 
-    document.addEventListener('DOMContentLoaded', () => {
-        const savedReviews = JSON.parse(localStorage.getItem('user_reviews') || '[]');
-        savedReviews.reverse().forEach(review => renderReviewCard(review));
-    });
+                <!-- ฟอร์มสำหรับพิมพ์คอมเมนต์ และแนบรูป -->
+                <div class="glow-card bg-zinc-900/90 border border-zinc-800 rounded-2xl p-6 max-w-xl mx-auto space-y-4 shadow-xl">
+                    <h3 class="text-sm font-bold text-zinc-200 flex items-center gap-2 relative z-10">
+                        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> เขียนรีวิว / แสดงความคิดเห็น
+                    </h3>
+                    
+                    <form id="commentForm" onsubmit="addComment(event)" class="space-y-3 relative z-10">
+                        <div>
+                            <input type="text" id="commenterName" placeholder="ชื่อของคุณ (เช่น คุณเอ, Customer)" required 
+                                class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-xs text-zinc-200 focus:outline-none focus:border-amber-500 transition">
+                        </div>
+                        <div>
+                            <textarea id="commentText" rows="3" placeholder="แบ่งปันความประทับใจจากการใช้บริการ..." required 
+                                class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-2.5 text-xs text-zinc-200 focus:outline-none focus:border-amber-500 transition resize-none"></textarea>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-xs text-zinc-400 mb-1">แนบรูปภาพผลงาน/รีวิว (ถ้ามี):</label>
+                            <input type="file" id="commentImage" accept="image/*" 
+                                class="w-full text-xs text-zinc-400 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-zinc-800 file:text-amber-400 hover:file:bg-zinc-700 cursor-pointer border border-zinc-800/80 rounded-xl bg-zinc-950 p-1">
+                        </div>
 
-    function escapeHtml(text) {
-        return text.replace(/[&<>"']/g, function(m) {
-            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m];
-        });
-    }
-</script>
-            </section>
-            <!-- 2. ABOUT SECTION -->
+                        <button type="submit" 
+                            class="w-full bg-gradient-to-r from-amber-400 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-zinc-950 font-bold py-2.5 rounded-xl text-xs transition shadow-md cursor-pointer">
+                            ส่งความคิดเห็น
+                        </button>
+                    </form>
+                </div>
+
+                <!-- รายการการ์ดรีวิว -->
+                <div id="reviewsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <div class="glow-card reveal-item bg-zinc-900/80 border border-zinc-800/90 rounded-2xl p-6 space-y-4 flex flex-col justify-between">
+                        <div class="space-y-3 relative z-10">
+                            <div class="flex items-center gap-1 text-amber-400 text-sm">★ ★ ★ ★ ★</div>
+                            <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">"ช่างมือเบามาก งานเส้นบางคมกริบตรงตาม Ref ที่ส่งให้ ร้านสะอาด เป็นส่วนตัวมากครับ"</p>
+                        </div>
+                        <span class="text-[11px] text-zinc-500 font-medium relative z-10">โดย คุณลูกค้า</span>
+                    </div>
+
+                    <div class="glow-card reveal-item bg-zinc-900/80 border border-zinc-800/90 rounded-2xl p-6 space-y-4 flex flex-col justify-between">
+                        <div class="space-y-3 relative z-10">
+                            <div class="flex items-center gap-1 text-amber-400 text-sm">★ ★ ★ ★ ★</div>
+                            <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">"สักครั้งแรกแอบกลัวเจ็บ แต่ช่างให้คำปรึกษาดีมาก ใจเย็น แผลแห้งไวมากค่ะ เลิฟเลย!"</p>
+                        </div>
+                        <span class="text-[11px] text-zinc-500 font-medium relative z-10">โดย คุณลูกค้า</span>
+                    </div>
+
+                    <div class="glow-card reveal-item bg-zinc-900/80 border border-zinc-800/90 rounded-2xl p-6 space-y-4 flex flex-col justify-between">
+                        <div class="space-y-3 relative z-10">
+                            <div class="flex items-center gap-1 text-amber-400 text-sm">★ ★ ★ ★ ★</div>
+                            <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">"ออกแบบ Custom ออกมาได้ถูกใจมากครับ แก้แบบให้จนกว่าจะชอบแนะนำเลยครับร้านนี้"</p>
+                        </div>
+                        <span class="text-[11px] text-zinc-500 font-medium relative z-10">โดย คุณลูกค้า</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. ABOUT SECTION -->
         <section id="page-about" class="page-section max-w-5xl mx-auto px-4 py-12">
             <div class="text-center mb-12">
-                <h2 class="text-3xl font-extrabold text-zinc-100">เกี่ยวกับเรา</h2>
+                <span class="text-xs font-semibold uppercase tracking-widest text-amber-400">About Studio</span>
+                <h2 class="text-3xl font-extrabold text-zinc-100 mt-1">เกี่ยวกับเรา</h2>
                 <p class="text-amber-500 text-sm font-medium mt-1">71’s Atelier Tattoo Studio</p>
             </div>
             
             <!-- ข้อมูลร้าน -->
-            <div class="grid md:grid-cols-2 gap-8 items-center bg-zinc-900/60 border border-zinc-800/80 p-6 md:p-8 rounded-2xl mb-12">
-                <div class="space-y-4">
-                    <span class="text-xs font-bold uppercase tracking-widest text-amber-500">Private Tattoo Studio</span>
+            <div class="glow-card grid md:grid-cols-2 gap-8 items-center bg-zinc-900/70 border border-zinc-800/90 p-6 md:p-8 rounded-2xl mb-12">
+                <div class="space-y-4 relative z-10">
+                    <span class="text-xs font-bold uppercase tracking-widest text-amber-400">Private Tattoo Studio</span>
                     <h3 class="text-2xl font-bold text-zinc-100">ร้านสักบรรยากาศเป็นกันเอง ย่านคลองหก ปทุมธานี</h3>
                     <p class="text-zinc-300 text-sm leading-relaxed font-light">
                         เราคือสตูดิโอสักส่วนตัว ตั้งอยู่ใกล้กับ มทร.ธัญบุรี (คลองหก) มุ่งเน้นสร้างสรรค์ผลงานสักที่มีเอกลักษณ์เฉพาะตัว ไม่ว่าจะเป็นงาน Minimal ลายเส้นบางเบา งานฟอนต์ หรือ Custom Design ตามความต้องการของคุณ
                     </p>
-                    <div class="pt-2 space-y-2 text-xs text-zinc-400">
-                        <div class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-amber-500"></i> ให้บริการแบบเป็นกันเอง ให้คำปรึกษาฟรีทุกเคส</div>
-                        <div class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-amber-500"></i> สีสักมาตรฐานนำเข้า สีติดชัด ปลอดภัยต่อผิวหนัง</div>
-                        <div class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-amber-500"></i> มีที่จอดรถสะดวกสบาย เดินทางง่ายใกล้ มทร.ธัญบุรี</div>
+                    <div class="pt-2 space-y-2.5 text-xs text-zinc-300">
+                        <div class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-amber-400 shrink-0"></i> ให้บริการแบบเป็นกันเอง ให้คำปรึกษาฟรีทุกเคส</div>
+                        <div class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-amber-400 shrink-0"></i> สีสักมาตรฐานนำเข้า สีติดชัด ปลอดภัยต่อผิวหนัง</div>
+                        <div class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-amber-400 shrink-0"></i> มีที่จอดรถสะดวกสบาย เดินทางง่ายใกล้ มทร.ธัญบุรี</div>
                     </div>
                 </div>
-                <div class="relative group">
-                    <div class="absolute -inset-1 bg-gradient-to-r from-amber-500 to-amber-700 rounded-2xl blur opacity-25 group-hover:opacity-40 transition duration-300"></div>
+                <div class="relative group z-10">
+                    <div class="absolute -inset-1 bg-gradient-to-r from-amber-500 to-amber-700 rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-300"></div>
                     <img src="assets/images/CA00C782-7140-4044-9D04-32867D000041.jpg" alt="โลโก้ร้านสัก 71's Atelier Tattoo" class="relative rounded-xl border border-zinc-800 w-full h-80 object-cover">
                 </div>
             </div>
 
-            <!-- โซนบรรยากาศภายในร้าน (9 รูป) อยู่ในเซกชัน "เกี่ยวกับเรา" -->
-<div class="space-y-6">
-    <div class="text-center md:text-left">
-        <h3 class="text-xl font-bold text-zinc-100">บรรยากาศภายในร้าน</h3>
-        <p class="text-xs text-zinc-400 mt-1">สตูดิโอสะอาด เป็นส่วนตัว โปร่งสบาย เพื่อความผ่อนคลายระหว่างรับบริการ</p>
-    </div>
-    <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
-        <!-- รูปที่ 1 -->
-        <div class="group relative aspect-square overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900">
-            <img src="assets/images/7DEF1956-93B3-4804-9D84-CA9C358C3F6E.jpg" alt="บรรยากาศร้าน 1" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-        </div>
-        <!-- รูปที่ 2 -->
-        <div class="group relative aspect-square overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900">
-            <img src="assets/images/2AC4AB2F-C660-46E5-A15D-F698DF9EB619.jpg" alt="บรรยากาศร้าน 2" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-        </div>
-        <!-- รูปที่ 3 -->
-        <div class="group relative aspect-square overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900">
-            <img src="assets/images/0D358253-7774-49ED-BC62-519D377189B7.jpg" alt="บรรยากาศร้าน 3" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-        </div>
-        <!-- รูปที่ 4 -->
-        <div class="group relative aspect-square overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900">
-            <img src="assets/images/22903DEE-A35F-4D99-B955-EBAE06805271.jpg" alt="บรรยากาศร้าน 4" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-        </div>
-        <!-- รูปที่ 5 -->
-        <div class="group relative aspect-square overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900">
-            <img src="assets/images/BC1B2AD9-1244-4E23-9B19-11C426B86AC1.jpg" alt="บรรยากาศร้าน 5" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-        </div>
-        <!-- รูปที่ 6 -->
-        <div class="group relative aspect-square overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900">
-            <img src="assets/images/FE2E748F-92DF-49B7-A5D2-CEA8C82AAF4C.jpg" alt="บรรยากาศร้าน 6" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-        </div>
-        <!-- รูปที่ 7 (เพิ่มใหม่) -->
-        <div class="group relative aspect-square overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900">
-            <img src="assets/images/IMG_7657.JPG" alt="บรรยากาศร้าน 7" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-        </div>
-        <!-- รูปที่ 8 (เพิ่มใหม่) -->
-        <div class="group relative aspect-square overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900">
-            <img src="assets/images/IMG_7673.JPG" alt="บรรยากาศร้าน 8" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-        </div>
-        <!-- รูปที่ 9 (เพิ่มใหม่) -->
-        <div class="group relative aspect-square overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900">
-            <img src="assets/images/IMG_7685.PNG" alt="บรรยากาศร้าน 9" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-        </div>
-    </div>
-</div>
+            <!-- โซนบรรยากาศภายในร้าน (9 รูปเดิม) -->
+            <div class="space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-1 text-center md:text-left">
+                    <div>
+                        <h3 class="text-xl font-bold text-zinc-100">บรรยากาศภายในร้าน</h3>
+                        <p class="text-xs text-zinc-400 mt-1">สตูดิโอสะอาด เป็นส่วนตัว โปร่งสบาย เพื่อความผ่อนคลายระหว่างรับบริการ (คลิกที่รูปเพื่อขยายใหญ่)</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                    <div class="group relative aspect-square overflow-hidden rounded-xl border border-zinc-800 hover:border-amber-500/50 bg-zinc-900 transition">
+                        <img src="assets/images/7DEF1956-93B3-4804-9D84-CA9C358C3F6E.jpg" alt="บรรยากาศร้าน 1" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    </div>
+                    <div class="group relative aspect-square overflow-hidden rounded-xl border border-zinc-800 hover:border-amber-500/50 bg-zinc-900 transition">
+                        <img src="assets/images/2AC4AB2F-C660-46E5-A15D-F698DF9EB619.jpg" alt="บรรยากาศร้าน 2" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    </div>
+                    <div class="group relative aspect-square overflow-hidden rounded-xl border border-zinc-800 hover:border-amber-500/50 bg-zinc-900 transition">
+                        <img src="assets/images/0D358253-7774-49ED-BC62-519D377189B7.jpg" alt="บรรยากาศร้าน 3" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    </div>
+                    <div class="group relative aspect-square overflow-hidden rounded-xl border border-zinc-800 hover:border-amber-500/50 bg-zinc-900 transition">
+                        <img src="assets/images/22903DEE-A35F-4D99-B955-EBAE06805271.jpg" alt="บรรยากาศร้าน 4" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    </div>
+                    <div class="group relative aspect-square overflow-hidden rounded-xl border border-zinc-800 hover:border-amber-500/50 bg-zinc-900 transition">
+                        <img src="assets/images/BC1B2AD9-1244-4E23-9B19-11C426B86AC1.jpg" alt="บรรยากาศร้าน 5" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    </div>
+                    <div class="group relative aspect-square overflow-hidden rounded-xl border border-zinc-800 hover:border-amber-500/50 bg-zinc-900 transition">
+                        <img src="assets/images/FE2E748F-92DF-49B7-A5D2-CEA8C82AAF4C.jpg" alt="บรรยากาศร้าน 6" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    </div>
+                    <div class="group relative aspect-square overflow-hidden rounded-xl border border-zinc-800 hover:border-amber-500/50 bg-zinc-900 transition">
+                        <img src="assets/images/IMG_7657.JPG" alt="บรรยากาศร้าน 7" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    </div>
+                    <div class="group relative aspect-square overflow-hidden rounded-xl border border-zinc-800 hover:border-amber-500/50 bg-zinc-900 transition">
+                        <img src="assets/images/IMG_7673.JPG" alt="บรรยากาศร้าน 8" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    </div>
+                    <div class="group relative aspect-square overflow-hidden rounded-xl border border-zinc-800 hover:border-amber-500/50 bg-zinc-900 transition">
+                        <img src="assets/images/IMG_7685.PNG" alt="บรรยากาศร้าน 9" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    </div>
+                </div>
+            </div>
         </section>
+
+        <!-- 3. GALLERY SECTION (ผลงานสัก 30 รูปเดิม) -->
+        <section id="page-gallery" class="page-section py-12 px-4 max-w-5xl mx-auto w-full">
+            <div class="text-center mb-10">
+                <span class="text-xs font-semibold uppercase tracking-widest text-amber-400">Portfolio Gallery</span>
+                <h2 class="text-3xl font-extrabold text-zinc-100 mt-1">ผลงานที่ผ่านมา</h2>
+                <p class="text-zinc-400 text-sm mt-1">ตัวอย่างลายสัก Custom Design & Fine Line จาก 71's Atelier Tattoo (กดที่รูปเพื่อขยายเต็มจอ)</p>
+            </div>
+
+            <!-- Grid แสดง 30 รูปเดิมจาก GitHub -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-5 mb-10">
+                <div class="group relative aspect-square rounded-2xl overflow-hidden border border-zinc-800 hover:border-amber-500/60 bg-zinc-900 shadow-md transition">
+                    <img src="assets/images/557577857_122173109930479231_5603401575463416162_n.jpg" alt="ผลงานสัก 1" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <div class="group relative aspect-square rounded-2xl overflow-hidden border border-zinc-800 hover:border-amber-500/60 bg-zinc-900 shadow-md transition">
+                    <img src="assets/images/759796439_122205102818479231_1867165320724813719_n.jpg" alt="ผลงานสัก 2" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <div class="group relative aspect-square rounded-2xl overflow-hidden border border-zinc-800 hover:border-amber-500/60 bg-zinc-900 shadow-md transition">
+                    <img src="assets/images/475950665_122136549020479231_4971176248148138710_n.jpg" alt="ผลงานสัก 3" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <div class="group relative aspect-square rounded-2xl overflow-hidden border border-zinc-800 hover:border-amber-500/60 bg-zinc-900 shadow-md transition">
+                    <img src="assets/images/791405850_122209658210479231_8113766094055156268_n.jpg" alt="ผลงานสัก 4" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <div class="group relative aspect-square rounded-2xl overflow-hidden border border-zinc-800 hover:border-amber-500/60 bg-zinc-900 shadow-md transition">
+                    <img src="assets/images/786819656_122208298658479231_8982086982805695594_n.jpg" alt="ผลงานสัก 5" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <div class="group relative aspect-square rounded-2xl overflow-hidden border border-zinc-800 hover:border-amber-500/60 bg-zinc-900 shadow-md transition">
+                    <img src="assets/images/469351999_122127764540479231_8101365697689435336_n.jpg" alt="ผลงานสัก 6" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <div class="group relative aspect-square rounded-2xl overflow-hidden border border-zinc-800 hover:border-amber-500/60 bg-zinc-900 shadow-md transition">
+                    <img src="assets/images/IMG_7653.JPG" alt="ผลงานสัก 7" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <div class="group relative aspect-square rounded-2xl overflow-hidden border border-zinc-800 hover:border-amber-500/60 bg-zinc-900 shadow-md transition">
+                    <img src="assets/images/IMG_7656.JPG" alt="ผลงานสัก 8" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <div class="group relative aspect-square rounded-2xl overflow-hidden border border-zinc-800 hover:border-amber-500/60 bg-zinc-900 shadow-md transition">
+                    <img src="assets/images/IMG_7672.JPG" alt="ผลงานสัก 9" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <div class="group relative aspect-square rounded-2xl overflow-hidden border border-zinc-800 hover:border-amber-500/60 bg-zinc-900 shadow-md transition">
+                    <img src="assets/images/IMG_7671.JPG" alt="ผลงานสัก 10" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <div class="group relative aspect-square rounded-2xl overflow-hidden border border-zinc-800 hover:border-amber-500/60 bg-zinc-900 shadow-md transition">
+                    <img src="assets/images/IMG_7670.JPG" alt="ผลงานสัก 11" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <div class="group relative aspect-square rounded-2xl overflow-hidden border border-zinc-800 hover:border-amber-500/60 bg-zinc-900 shadow-md transition">
+                    <img src="assets/images/IMG_7669.JPG" alt="ผลงานสัก 12" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <div class="group relative aspect-square rounded-2xl overflow-hidden border border-zinc-800 hover:border-amber-500/60 bg-zinc-900 shadow-md transition">
+                    <img src="assets/images/IMG_7668.JPG" alt="ผลงานสัก 13" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <div class="group relative aspect-square rounded-2xl overflow-hidden border border-zinc-800 hover:border-amber-500/60 bg-zinc-900 shadow-md transition">
+                    <img src="assets/images/IMG_7667.JPG" alt="ผลงานสัก 14" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <div class="group relative aspect-square rounded-2xl overflow-hidden border border-zinc-800 hover:border-amber-500/60 bg-zinc-900 shadow-md transition">
+                    <img src="assets/images/IMG_7666.JPG" alt="ผลงานสัก 15" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <div class="group relative aspect-square rounded-2xl overflow-hidden border border-zinc-800 hover:border-amber-500/60 bg-zinc-900 shadow-md transition">
+                    <img src="assets/images/IMG_7665.JPG" alt="ผลงานสัก 16" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <div class="group relative aspect-square rounded-2xl overflow-hidden border border-zinc-800 hover:border-amber-500/60 bg-zinc-900 shadow-md transition">
+                    <img src="assets/images/IMG_7664.JPG" alt="ผลงานสัก 17" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <div class="group relative aspect-square rounded-2xl overflow-hidden border border-zinc-800 hover:border-amber-500/60 bg-zinc-900 shadow-md transition">
+                    <img src="assets/images/IMG_7663.JPG" alt="ผลงานสัก 18" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <div class="group relative aspect-square rounded-2xl overflow-hidden border border-zinc-800 hover:border-amber-500/60 bg-zinc-900 shadow-md transition">
+                    <img src="assets/images/IMG_7662.JPG" alt="ผลงานสัก 19" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <div class="group relative aspect-square rounded-2xl overflow-hidden border border-zinc-800 hover:border-amber-500/60 bg-zinc-900 shadow-md transition">
+                    <img src="assets/images/IMG_7661.JPG" alt="ผลงานสัก 20" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <div class="group relative aspect-square rounded-2xl overflow-hidden border border-zinc-800 hover:border-amber-500/60 bg-zinc-900 shadow-md transition">
+                    <img src="assets/images/IMG_7660.JPG" alt="ผลงานสัก 21" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <div class="group relative aspect-square rounded-2xl overflow-hidden border border-zinc-800 hover:border-amber-500/60 bg-zinc-900 shadow-md transition">
+                    <img src="assets/images/IMG_7659.JPG" alt="ผลงานสัก 22" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <div class="group relative aspect-square rounded-2xl overflow-hidden border border-zinc-800 hover:border-amber-500/60 bg-zinc-900 shadow-md transition">
+                    <img src="assets/images/IMG_7658.JPG" alt="ผลงานสัก 23" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <div class="group relative aspect-square rounded-2xl overflow-hidden border border-zinc-800 hover:border-amber-500/60 bg-zinc-900 shadow-md transition">
+                    <img src="assets/images/IMG_7680.JPG" alt="ผลงานสัก 24" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <div class="group relative aspect-square rounded-2xl overflow-hidden border border-zinc-800 hover:border-amber-500/60 bg-zinc-900 shadow-md transition">
+                    <img src="assets/images/IMG_7677.JPG" alt="ผลงานสัก 25" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <div class="group relative aspect-square rounded-2xl overflow-hidden border border-zinc-800 hover:border-amber-500/60 bg-zinc-900 shadow-md transition">
+                    <img src="assets/images/IMG_7678.JPG" alt="ผลงานสัก 26" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <div class="group relative aspect-square rounded-2xl overflow-hidden border border-zinc-800 hover:border-amber-500/60 bg-zinc-900 shadow-md transition">
+                    <img src="assets/images/IMG_7652.JPG" alt="ผลงานสัก 27" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <div class="group relative aspect-square rounded-2xl overflow-hidden border border-zinc-800 hover:border-amber-500/60 bg-zinc-900 shadow-md transition">
+                    <img src="assets/images/IMG_7650.JPG" alt="ผลงานสัก 28" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <div class="group relative aspect-square rounded-2xl overflow-hidden border border-zinc-800 hover:border-amber-500/60 bg-zinc-900 shadow-md transition">
+                    <img src="assets/images/IMG_7649.JPG" alt="ผลงานสัก 29" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+                <div class="group relative aspect-square rounded-2xl overflow-hidden border border-zinc-800 hover:border-amber-500/60 bg-zinc-900 shadow-md transition">
+                    <img src="assets/images/IMG_7679.JPG" alt="ผลงานสัก 30" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                </div>
+            </div>
+
+            <!-- ปุ่มลิงก์ไปยัง Facebook Page -->
+            <div class="text-center">
+                <a href="https://www.facebook.com/people/71s-Atelier-Tattoo/61564376957038/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-zinc-900 hover:bg-zinc-800 border border-amber-500/40 text-amber-400 font-semibold text-xs px-6 py-3 rounded-full transition shadow-lg">
+                    <i data-lucide="facebook" class="w-4 h-4 text-blue-400"></i> ติดตามและดูผลงานอัปเดตบน Facebook Page
+                </a>
+            </div>
         </section>
-        <!-- 3. GALLERY SECTION -->
-        <section id="page-gallery" class="page-section hidden py-12 px-4 max-w-5xl mx-auto w-full">
-    <div class="text-center mb-10">
-        <h2 class="text-3xl font-extrabold text-[#2B3A33]">ผลงานที่ผ่านมา</h2>
-        <p class="text-[#2B3A33]/70 text-sm mt-1">ตัวอย่างลายสัก Custom Design & Fine Line จาก 71's Atelier Tattoo</p>
-    </div>
 
-    <!-- Grid แสดง 30 รูปใหญ่ (2 คอลัมน์บนมือถือ / 3 คอลัมน์บนจอคอม) -->
-    <div class="grid grid-cols-2 sm:grid-cols-3 gap-5 mb-10">
-        
-        <!-- รูปที่ 1 - 6 (รูปเดิม) -->
-        <div class="aspect-square rounded-2xl overflow-hidden border border-[#C0E1D2] bg-white shadow-sm">
-            <img src="assets/images/557577857_122173109930479231_5603401575463416162_n.jpg" class="w-full h-full object-cover hover:scale-105 transition duration-300">
-        </div>
-        <div class="aspect-square rounded-2xl overflow-hidden border border-[#C0E1D2] bg-white shadow-sm">
-            <img src="assets/images/759796439_122205102818479231_1867165320724813719_n.jpg" class="w-full h-full object-cover hover:scale-105 transition duration-300">
-        </div>
-        <div class="aspect-square rounded-2xl overflow-hidden border border-[#C0E1D2] bg-white shadow-sm">
-            <img src="assets/images/475950665_122136549020479231_4971176248148138710_n.jpg" class="w-full h-full object-cover hover:scale-105 transition duration-300">
-        </div>
-        <div class="aspect-square rounded-2xl overflow-hidden border border-[#C0E1D2] bg-white shadow-sm">
-            <img src="assets/images/791405850_122209658210479231_8113766094055156268_n.jpg" class="w-full h-full object-cover hover:scale-105 transition duration-300">
-        </div>
-        <div class="aspect-square rounded-2xl overflow-hidden border border-[#C0E1D2] bg-white shadow-sm">
-            <img src="assets/images/786819656_122208298658479231_8982086982805695594_n.jpg" class="w-full h-full object-cover hover:scale-105 transition duration-300">
-        </div>
-        <div class="aspect-square rounded-2xl overflow-hidden border border-[#C0E1D2] bg-white shadow-sm">
-            <img src="assets/images/469351999_122127764540479231_8101365697689435336_n.jpg" class="w-full h-full object-cover hover:scale-105 transition duration-300">
-        </div>
-
-        <!-- รูปที่ 7 - 30 (เปลี่ยนชื่อไฟล์รูปใน src="assets/images/..." ตามไฟล์จริงของคุณได้เลย) -->
-        <div class="aspect-square rounded-2xl overflow-hidden border border-[#C0E1D2] bg-white shadow-sm">
-            <img src="assets/images/IMG_7653.JPG" class="w-full h-full object-cover hover:scale-105 transition duration-300">
-        </div>
-        <div class="aspect-square rounded-2xl overflow-hidden border border-[#C0E1D2] bg-white shadow-sm">
-            <img src="assets/images/IMG_7656.JPG" class="w-full h-full object-cover hover:scale-105 transition duration-300">
-        </div>
-        <div class="aspect-square rounded-2xl overflow-hidden border border-[#C0E1D2] bg-white shadow-sm">
-            <img src="assets/images/IMG_7672.JPG" class="w-full h-full object-cover hover:scale-105 transition duration-300">
-        </div>
-        <div class="aspect-square rounded-2xl overflow-hidden border border-[#C0E1D2] bg-white shadow-sm">
-            <img src="assets/images/IMG_7671.JPG" class="w-full h-full object-cover hover:scale-105 transition duration-300">
-        </div>
-        <div class="aspect-square rounded-2xl overflow-hidden border border-[#C0E1D2] bg-white shadow-sm">
-            <img src="assets/images/IMG_7670.JPG" class="w-full h-full object-cover hover:scale-105 transition duration-300">
-        </div>
-        <div class="aspect-square rounded-2xl overflow-hidden border border-[#C0E1D2] bg-white shadow-sm">
-            <img src="assets/images/IMG_7669.JPG" class="w-full h-full object-cover hover:scale-105 transition duration-300">
-        </div>
-        <div class="aspect-square rounded-2xl overflow-hidden border border-[#C0E1D2] bg-white shadow-sm">
-            <img src="assets/images/IMG_7668.JPG" class="w-full h-full object-cover hover:scale-105 transition duration-300">
-        </div>
-        <div class="aspect-square rounded-2xl overflow-hidden border border-[#C0E1D2] bg-white shadow-sm">
-            <img src="assets/images/IMG_7667.JPG" class="w-full h-full object-cover hover:scale-105 transition duration-300">
-        </div>
-        <div class="aspect-square rounded-2xl overflow-hidden border border-[#C0E1D2] bg-white shadow-sm">
-            <img src="assets/images/IMG_7666.JPG" class="w-full h-full object-cover hover:scale-105 transition duration-300">
-        </div>
-        <div class="aspect-square rounded-2xl overflow-hidden border border-[#C0E1D2] bg-white shadow-sm">
-            <img src="assets/images/IMG_7665.JPG" class="w-full h-full object-cover hover:scale-105 transition duration-300">
-        </div>
-        <div class="aspect-square rounded-2xl overflow-hidden border border-[#C0E1D2] bg-white shadow-sm">
-            <img src="assets/images/IMG_7664.JPG" class="w-full h-full object-cover hover:scale-105 transition duration-300">
-        </div>
-        <div class="aspect-square rounded-2xl overflow-hidden border border-[#C0E1D2] bg-white shadow-sm">
-            <img src="assets/images/IMG_7663.JPG" class="w-full h-full object-cover hover:scale-105 transition duration-300">
-        </div>
-        <div class="aspect-square rounded-2xl overflow-hidden border border-[#C0E1D2] bg-white shadow-sm">
-            <img src="assets/images/IMG_7662.JPG" class="w-full h-full object-cover hover:scale-105 transition duration-300">
-        </div>
-        <div class="aspect-square rounded-2xl overflow-hidden border border-[#C0E1D2] bg-white shadow-sm">
-            <img src="assets/images/IMG_7661.JPG" class="w-full h-full object-cover hover:scale-105 transition duration-300">
-        </div>
-        <div class="aspect-square rounded-2xl overflow-hidden border border-[#C0E1D2] bg-white shadow-sm">
-            <img src="assets/images/IMG_7660.JPG" class="w-full h-full object-cover hover:scale-105 transition duration-300">
-        </div>
-        <div class="aspect-square rounded-2xl overflow-hidden border border-[#C0E1D2] bg-white shadow-sm">
-            <img src="assets/images/IMG_7659.JPG" class="w-full h-full object-cover hover:scale-105 transition duration-300">
-        </div>
-        <div class="aspect-square rounded-2xl overflow-hidden border border-[#C0E1D2] bg-white shadow-sm">
-            <img src="assets/images/IMG_7658.JPG" class="w-full h-full object-cover hover:scale-105 transition duration-300">
-        </div>
-        <div class="aspect-square rounded-2xl overflow-hidden border border-[#C0E1D2] bg-white shadow-sm">
-            <img src="assets/images/IMG_7680.JPG" class="w-full h-full object-cover hover:scale-105 transition duration-300">
-        </div>
-        <div class="aspect-square rounded-2xl overflow-hidden border border-[#C0E1D2] bg-white shadow-sm">
-            <img src="assets/images/IMG_7677.JPG" class="w-full h-full object-cover hover:scale-105 transition duration-300">
-        </div>
-        <div class="aspect-square rounded-2xl overflow-hidden border border-[#C0E1D2] bg-white shadow-sm">
-            <img src="assets/images/IMG_7678.JPG" class="w-full h-full object-cover hover:scale-105 transition duration-300">
-        </div>
-        <div class="aspect-square rounded-2xl overflow-hidden border border-[#C0E1D2] bg-white shadow-sm">
-            <img src="assets/images/IMG_7652.JPG" class="w-full h-full object-cover hover:scale-105 transition duration-300">
-        </div>
-        <div class="aspect-square rounded-2xl overflow-hidden border border-[#C0E1D2] bg-white shadow-sm">
-            <img src="assets/images/IMG_7650.JPG" class="w-full h-full object-cover hover:scale-105 transition duration-300">
-        </div>
-        <div class="aspect-square rounded-2xl overflow-hidden border border-[#C0E1D2] bg-white shadow-sm">
-            <img src="assets/images/IMG_7649.JPG" class="w-full h-full object-cover hover:scale-105 transition duration-300">
-        </div>
-        <div class="aspect-square rounded-2xl overflow-hidden border border-[#C0E1D2] bg-white shadow-sm">
-            <img src="assets/images/IMG_7679.JPG" class="w-full h-full object-cover hover:scale-105 transition duration-300">
-        </div>
-
-    </div>
-            </section>
- <!-- 4. SERVICES & PRICING SECTION (เมนูใหม่) -->
+        <!-- 4. SERVICES & PRICING SECTION -->
         <section id="page-services" class="page-section max-w-5xl mx-auto px-4 py-12">
             <div class="text-center mb-12">
-                <h2 class="text-3xl font-extrabold text-zinc-100">บริการ & อัตราค่าบริการ</h2>
+                <span class="text-xs font-semibold uppercase tracking-widest text-amber-400">Services & Rates</span>
+                <h2 class="text-3xl font-extrabold text-zinc-100 mt-1">บริการ & อัตราค่าบริการ</h2>
                 <p class="text-amber-500 text-sm font-medium mt-1">บริการงานสักหลากหลายประเภท ออกแบบประณีตตามต้องการ</p>
             </div>
 
             <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-6 mb-12">
-                <div class="bg-zinc-900/60 border border-zinc-800 p-6 rounded-2xl space-y-3">
-                    <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
+                <div class="glow-card bg-zinc-900/70 border border-zinc-800 p-6 rounded-2xl space-y-3">
+                    <div class="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center relative z-10">
                         <i data-lucide="pen-tool" class="w-5 h-5"></i>
                     </div>
-                    <h3 class="text-lg font-bold text-zinc-100">Minimal & Fine Line</h3>
-                    <p class="text-xs text-zinc-400 leading-relaxed">งานสักเส้นบางเบา มินิมอล เรียบหรู เหมาะสำหรับผู้ที่ชอบงานสไตล์สะอาดตา</p>
-                    <div class="pt-2 border-t border-zinc-800 text-amber-400 font-bold text-sm">เริ่มต้น 500 บาท</div>
+                    <h3 class="text-lg font-bold text-zinc-100 relative z-10">Minimal & Fine Line</h3>
+                    <p class="text-xs text-zinc-400 leading-relaxed relative z-10">งานสักเส้นบางเบา มินิมอล เรียบหรู เหมาะสำหรับผู้ที่ชอบงานสไตล์สะอาดตา</p>
+                    <div class="pt-3 border-t border-zinc-800 text-amber-400 font-bold text-sm relative z-10">เริ่มต้น 500 บาท</div>
                 </div>
 
-                <div class="bg-zinc-900/60 border border-zinc-800 p-6 rounded-2xl space-y-3">
-                    <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
+                <div class="glow-card bg-zinc-900/70 border border-zinc-800 p-6 rounded-2xl space-y-3">
+                    <div class="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center relative z-10">
                         <i data-lucide="type" class="w-5 h-5"></i>
                     </div>
-                    <h3 class="text-lg font-bold text-zinc-100">Font & Lettering</h3>
-                    <p class="text-xs text-zinc-400 leading-relaxed">งานตัวหนังสือ ข้อความ ตัวเลข หรือลายเซ็น มีแบบฟอนต์ให้เลือกหลากหลาย</p>
-                    <div class="pt-2 border-t border-zinc-800 text-amber-400 font-bold text-sm">เริ่มต้น 500 บาท</div>
+                    <h3 class="text-lg font-bold text-zinc-100 relative z-10">Font & Lettering</h3>
+                    <p class="text-xs text-zinc-400 leading-relaxed relative z-10">งานตัวหนังสือ ข้อความ ตัวเลข หรือลายเซ็น มีแบบฟอนต์ให้เลือกหลากหลาย</p>
+                    <div class="pt-3 border-t border-zinc-800 text-amber-400 font-bold text-sm relative z-10">เริ่มต้น 500 บาท</div>
                 </div>
 
-                <div class="bg-zinc-900/60 border border-zinc-800 p-6 rounded-2xl space-y-3">
-                    <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
+                <div class="glow-card bg-zinc-900/70 border border-zinc-800 p-6 rounded-2xl space-y-3">
+                    <div class="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center relative z-10">
                         <i data-lucide="sparkles" class="w-5 h-5"></i>
                     </div>
-                    <h3 class="text-lg font-bold text-zinc-100">Custom Design</h3>
-                    <p class="text-xs text-zinc-400 leading-relaxed">งานออกแบบใหม่เฉพาะบุคคล รังสรรค์ตามเรื่องราวและความต้องการของคุณ</p>
-                    <div class="pt-2 border-t border-zinc-800 text-amber-400 font-bold text-sm">เริ่มต้น 1,000 บาท</div>
+                    <h3 class="text-lg font-bold text-zinc-100 relative z-10">Custom Design</h3>
+                    <p class="text-xs text-zinc-400 leading-relaxed relative z-10">งานออกแบบใหม่เฉพาะบุคคล รังสรรค์ตามเรื่องราวและความต้องการของคุณ</p>
+                    <div class="pt-3 border-t border-zinc-800 text-amber-400 font-bold text-sm relative z-10">เริ่มต้น 1,000 บาท</div>
                 </div>
 
-                <div class="bg-zinc-900/60 border border-zinc-800 p-6 rounded-2xl space-y-3">
-                    <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
+                <div class="glow-card bg-zinc-900/70 border border-zinc-800 p-6 rounded-2xl space-y-3">
+                    <div class="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center relative z-10">
                         <i data-lucide="palette" class="w-5 h-5"></i>
                     </div>
-                    <h3 class="text-lg font-bold text-zinc-100">Color Tattoo</h3>
-                    <p class="text-xs text-zinc-400 leading-relaxed">งานสักลงสี สีติดชัด คุณภาพสูง นำเข้าจากต่างประเทศ สดใสคงทน</p>
-                    <div class="pt-2 border-t border-zinc-800 text-amber-400 font-bold text-sm">เริ่มต้น 1,200 บาท</div>
+                    <h3 class="text-lg font-bold text-zinc-100 relative z-10">Color Tattoo</h3>
+                    <p class="text-xs text-zinc-400 leading-relaxed relative z-10">งานสักลงสี สีติดชัด คุณภาพสูง นำเข้าจากต่างประเทศ สดใสคงทน</p>
+                    <div class="pt-3 border-t border-zinc-800 text-amber-400 font-bold text-sm relative z-10">เริ่มต้น 1,200 บาท</div>
                 </div>
 
-                <div class="bg-zinc-900/60 border border-zinc-800 p-6 rounded-2xl space-y-3">
-                    <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
+                <div class="glow-card bg-zinc-900/70 border border-zinc-800 p-6 rounded-2xl space-y-3">
+                    <div class="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center relative z-10">
                         <i data-lucide="refresh-cw" class="w-5 h-5"></i>
                     </div>
-                    <h3 class="text-lg font-bold text-zinc-100">Cover-Up / งานแก้</h3>
-                    <p class="text-xs text-zinc-400 leading-relaxed">บริการทับรอยสักเดิม หรือปรับแต่งลายเก่าให้สวยงามและดูทันสมัยยิ่งขึ้น</p>
-                    <div class="pt-2 border-t border-zinc-800 text-amber-400 font-bold text-sm">ประเมินตามเคส</div>
+                    <h3 class="text-lg font-bold text-zinc-100 relative z-10">Cover-Up / งานแก้</h3>
+                    <p class="text-xs text-zinc-400 leading-relaxed relative z-10">บริการทับรอยสักเดิม หรือปรับแต่งลายเก่าให้สวยงามและดูทันสมัยยิ่งขึ้น</p>
+                    <div class="pt-3 border-t border-zinc-800 text-amber-400 font-bold text-sm relative z-10">ประเมินตามเคส</div>
                 </div>
 
-                <div class="bg-zinc-900/60 border border-zinc-800 p-6 rounded-2xl space-y-3 flex flex-col justify-between">
-                    <div>
-                        <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center mb-3">
+                <div class="glow-card bg-zinc-900/70 border border-amber-500/40 p-6 rounded-2xl space-y-3 flex flex-col justify-between">
+                    <div class="relative z-10">
+                        <div class="w-11 h-11 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center mb-3">
                             <i data-lucide="help-circle" class="w-5 h-5"></i>
                         </div>
                         <h3 class="text-lg font-bold text-zinc-100">ประเมินราคาฟรี</h3>
                         <p class="text-xs text-zinc-400 leading-relaxed">ส่งลาย Ref หรือขนาดที่ต้องการมาให้ช่างประเมินราคาได้ก่อนตัดสินใจ</p>
                     </div>
-                    <button onclick="switchPage('booking')" class="w-full bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold py-2 rounded-lg text-xs transition">ประเมินราคาเลย</button>
+                    <button onclick="switchPage('booking')" class="relative z-10 w-full bg-gradient-to-r from-amber-400 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-zinc-950 font-bold py-2.5 rounded-xl text-xs transition cursor-pointer">ประเมินราคาเลย</button>
                 </div>
             </div>
         </section>
@@ -590,39 +600,39 @@
         <!-- 4.1 PROMOTIONS SECTION (หน้าโปรโมชั่น) -->
         <section id="page-promotions" class="page-section max-w-5xl mx-auto px-4 py-12">
             <div class="text-center mb-12">
-                <span class="inline-block px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold mb-2">SPECIAL OFFERS</span>
+                <span class="inline-block px-3.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold mb-2">SPECIAL OFFERS</span>
                 <h2 class="text-3xl font-extrabold text-zinc-100">โปรโมชั่นพิเศษ</h2>
                 <p class="text-amber-500 text-sm font-medium mt-1">ดีลสุดคุ้มและส่วนลดประจำเดือนจาก 71's Atelier Tattoo</p>
             </div>
 
             <div class="grid md:grid-cols-3 gap-6">
                 <!-- โปรที่ 1: Buy 1 Get 1 888.- -->
-                <div class="bg-zinc-900/80 border border-amber-500/50 rounded-2xl overflow-hidden flex flex-col justify-between shadow-lg shadow-amber-500/5">
-                    <div>
+                <div class="glow-card bg-zinc-900/80 border border-amber-500/50 rounded-2xl overflow-hidden flex flex-col justify-between shadow-lg shadow-amber-500/10">
+                    <div class="relative z-10">
                         <div class="relative aspect-[4/3] bg-zinc-950 overflow-hidden">
-                            <img src="assets/images/promo-888.jpg" onerror="this.style.display='none'" alt="โปร Buy 1 Get 1 888" class="w-full h-full object-cover">
-                            <span class="absolute top-3 left-3 bg-amber-500 text-zinc-950 text-[11px] font-bold px-2.5 py-1 rounded-full">HOT DEAL</span>
+                            <img src="assets/images/IMG_7686.JPG" onerror="this.style.display='none'" alt="โปร Buy 1 Get 1 888" class="w-full h-full object-cover hover:scale-105 transition duration-500">
+                            <span class="absolute top-3 left-3 bg-amber-500 text-zinc-950 text-[11px] font-bold px-2.5 py-1 rounded-full shadow">HOT DEAL</span>
                         </div>
                         <div class="p-6 space-y-3">
                             <h3 class="text-lg font-bold text-zinc-100">Minimal Tattoo Special: Buy 1 Get 1</h3>
                             <p class="text-2xl font-extrabold text-amber-400">888.- <span class="text-xs font-normal text-zinc-400">/ 2 ลาย</span></p>
-                            <p class="text-xs text-zinc-400 leading-relaxed">
+                            <p class="text-xs text-zinc-300 leading-relaxed">
                                 สักลายมินิมอล 2 ลาย เพียง 888 บาทเท่านั้น! ชวนเพื่อนมาหาร หรือจะเก็บไว้สักเองทั้ง 2 ลายก็ได้
                             </p>
-                            <p class="text-[11px] text-amber-500/90 font-medium pt-1">เงื่อนไข: สำหรับงาน Minimal Tattoos เท่านั้น (สิงหาคม 2026)</p>
+                            <p class="text-[11px] text-amber-500/90 font-medium pt-1">เงื่อนไข: สำหรับงาน Minimal Tattoos เท่านั้น</p>
                         </div>
                     </div>
-                    <div class="p-6 pt-0">
-                        <button onclick="switchPage('booking')" class="w-full bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold py-2.5 rounded-xl text-xs transition">จองคิวรับสิทธิ์นี้</button>
+                    <div class="p-6 pt-0 relative z-10">
+                        <button onclick="switchPage('booking')" class="w-full bg-gradient-to-r from-amber-400 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-zinc-950 font-bold py-2.5 rounded-xl text-xs transition cursor-pointer">จองคิวรับสิทธิ์นี้</button>
                     </div>
                 </div>
 
                 <!-- โปรที่ 2: กดไลค์ & แชร์สตอรี่ -->
-                <div class="bg-zinc-900/80 border border-zinc-800 rounded-2xl overflow-hidden flex flex-col justify-between">
-                    <div>
+                <div class="glow-card bg-zinc-900/80 border border-zinc-800 rounded-2xl overflow-hidden flex flex-col justify-between">
+                    <div class="relative z-10">
                         <div class="relative aspect-[4/3] bg-zinc-950 overflow-hidden">
-                            <img src="assets/images/promo-15.jpg" onerror="this.style.display='none'" alt="โปรลด 15%" class="w-full h-full object-cover">
-                            <span class="absolute top-3 left-3 bg-zinc-800 text-amber-400 border border-amber-500/30 text-[11px] font-bold px-2.5 py-1 rounded-full">ลดสูงสุด 15%</span>
+                            <img src="assets/images/IMG_7654.JPG" onerror="this.style.display='none'" alt="โปรลด 15%" class="w-full h-full object-cover hover:scale-105 transition duration-500">
+                            <span class="absolute top-3 left-3 bg-zinc-900/90 text-amber-400 border border-amber-500/30 text-[11px] font-bold px-2.5 py-1 rounded-full">ลดสูงสุด 15%</span>
                         </div>
                         <div class="p-6 space-y-3">
                             <h3 class="text-lg font-bold text-zinc-100">กดไลค์ & แท็กสตอรี่ รับส่วนลดทันที</h3>
@@ -632,29 +642,29 @@
                             </ul>
                         </div>
                     </div>
-                    <div class="p-6 pt-0">
-                        <button onclick="switchPage('booking')" class="w-full bg-zinc-800 hover:bg-zinc-700 text-amber-400 font-bold py-2.5 rounded-xl text-xs transition border border-zinc-700">จองคิวรับสิทธิ์นี้</button>
+                    <div class="p-6 pt-0 relative z-10">
+                        <button onclick="switchPage('booking')" class="w-full bg-zinc-800 hover:bg-zinc-700 text-amber-400 font-bold py-2.5 rounded-xl text-xs transition border border-zinc-700 cursor-pointer">จองคิวรับสิทธิ์นี้</button>
                     </div>
                 </div>
 
                 <!-- โปรที่ 3: โปรเยียวยาน้ำท่วม -->
-                <div class="bg-zinc-900/80 border border-zinc-800 rounded-2xl overflow-hidden flex flex-col justify-between">
-                    <div>
+                <div class="glow-card bg-zinc-900/80 border border-zinc-800 rounded-2xl overflow-hidden flex flex-col justify-between">
+                    <div class="relative z-10">
                         <div class="relative aspect-[4/3] bg-zinc-950 overflow-hidden">
-                            <img src="assets/images/promo-10.jpg" onerror="this.style.display='none'" alt="โปรเยียวยาน้ำท่วม ลด 10%" class="w-full h-full object-cover">
+                            <img src="assets/images/CC693B4A-8FCF-444C-9058-8C32281565D2.jpg" onerror="this.style.display='none'" alt="โปรเยียวยาน้ำท่วม ลด 10%" class="w-full h-full object-cover hover:scale-105 transition duration-500">
                             <span class="absolute top-3 left-3 bg-red-500/90 text-white text-[11px] font-bold px-2.5 py-1 rounded-full">ลด 10%</span>
                         </div>
                         <div class="p-6 space-y-3">
                             <h3 class="text-lg font-bold text-zinc-100">โปรเยียวยาน้ำท่วม</h3>
                             <p class="text-2xl font-extrabold text-amber-400">ลด 10% <span class="text-xs font-normal text-zinc-400">จากราคาปกติ</span></p>
-                            <p class="text-xs text-zinc-400 leading-relaxed">
+                            <p class="text-xs text-zinc-300 leading-relaxed">
                                 โครงการ "ใครช่วยเรา เราช่วยกันเอง" มอบส่วนลดค่าสักลาย 10% จากราคาปกติ
                             </p>
                             <p class="text-[11px] text-zinc-400 pt-1">ระยะเวลา: วันนี้ - 31 ตุลาคม</p>
                         </div>
                     </div>
-                    <div class="p-6 pt-0">
-                        <button onclick="switchPage('booking')" class="w-full bg-zinc-800 hover:bg-zinc-700 text-amber-400 font-bold py-2.5 rounded-xl text-xs transition border border-zinc-700">สอบถามเพิ่มเติม</button>
+                    <div class="p-6 pt-0 relative z-10">
+                        <button onclick="switchPage('booking')" class="w-full bg-zinc-800 hover:bg-zinc-700 text-amber-400 font-bold py-2.5 rounded-xl text-xs transition border border-zinc-700 cursor-pointer">สอบถามเพิ่มเติม</button>
                     </div>
                 </div>
             </div>
@@ -663,29 +673,29 @@
         <!-- 4.2 TATTOO COURSES SECTION (หน้าสอนเรียนคอร์สสัก) -->
         <section id="page-courses" class="page-section max-w-5xl mx-auto px-4 py-12">
             <div class="text-center mb-10">
-                <span class="inline-block px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold mb-2">TATTOOING CLASSES</span>
+                <span class="inline-block px-3.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold mb-2">TATTOOING CLASSES</span>
                 <h2 class="text-3xl font-extrabold text-zinc-100">คอร์สเรียนสักตัวต่อตัว</h2>
                 <p class="text-amber-500 text-sm font-medium mt-1">เริ่มต้น 3,999฿ | แฮนโป๊ก (Handpoke) หรือ สักเครื่อง ราคาเดียวกัน!</p>
             </div>
 
             <!-- จุดเด่นของคอร์สเรียน -->
-            <div class="bg-zinc-900/60 border border-zinc-800 p-6 rounded-2xl mb-10">
+            <div class="bg-zinc-900/70 border border-zinc-800 p-6 rounded-2xl mb-10">
                 <div class="grid sm:grid-cols-3 gap-4 text-xs text-zinc-300">
-                    <div class="flex items-start gap-3 p-3 bg-zinc-950/70 rounded-xl border border-zinc-800/80">
+                    <div class="flex items-start gap-3 p-3.5 bg-zinc-950/80 rounded-xl border border-zinc-800/80">
                         <span class="text-amber-400 font-bold text-base">✦</span>
                         <div>
                             <p class="font-bold text-zinc-100 mb-0.5">เลือกวันเรียนได้</p>
                             <p class="text-zinc-400">เปิดสอนทุกวัน ศุกร์ เสาร์ อาทิตย์ จัดตารางเรียนได้ตามสะดวก</p>
                         </div>
                     </div>
-                    <div class="flex items-start gap-3 p-3 bg-zinc-950/70 rounded-xl border border-zinc-800/80">
+                    <div class="flex items-start gap-3 p-3.5 bg-zinc-950/80 rounded-xl border border-zinc-800/80">
                         <span class="text-amber-400 font-bold text-base">✦</span>
                         <div>
                             <p class="font-bold text-zinc-100 mb-0.5">สอนตัวต่อตัว ไม่วุ่นวาย</p>
                             <p class="text-zinc-400">คลาสเรียนสบายๆ สักได้จริง พัฒนาได้จริง ต่อยอดได้ สอนจนกว่าจะเป็น</p>
                         </div>
                     </div>
-                    <div class="flex items-start gap-3 p-3 bg-zinc-950/70 rounded-xl border border-zinc-800/80">
+                    <div class="flex items-start gap-3 p-3.5 bg-zinc-950/80 rounded-xl border border-zinc-800/80">
                         <span class="text-amber-400 font-bold text-base">✦</span>
                         <div>
                             <p class="font-bold text-zinc-100 mb-0.5">มีใบประกาศนียบัตร</p>
@@ -697,104 +707,101 @@
 
             <!-- แพ็กเกจคอร์สเรียน 4 ระดับ -->
             <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-10">
-                <!-- คอร์ส 3 ครั้ง -->
-                <div class="bg-zinc-900/80 border border-zinc-800 p-6 rounded-2xl flex flex-col justify-between space-y-6">
-                    <div class="space-y-2">
+                <div class="glow-card bg-zinc-900/80 border border-zinc-800 p-6 rounded-2xl flex flex-col justify-between space-y-6">
+                    <div class="space-y-2 relative z-10">
                         <span class="text-xs font-semibold text-zinc-400">เริ่มต้น</span>
                         <h3 class="text-xl font-bold text-zinc-100">คอร์ส 3 ครั้ง</h3>
                         <div class="text-3xl font-extrabold text-amber-400 pt-1">3,999฿</div>
                         <p class="text-xs text-zinc-400 pt-2">เหมาะสำหรับผู้เริ่มต้นปูพื้นฐาน เลือกเรียนแฮนโป๊กหรือสักเครื่องได้</p>
                     </div>
-                    <a href="https://line.me/ti/p/~pjr.9977" target="_blank" class="block text-center w-full bg-zinc-800 hover:bg-zinc-700 text-amber-400 font-bold py-2.5 rounded-xl text-xs transition border border-zinc-700">สมัครคอร์สนี้</a>
+                    <a href="https://line.me/ti/p/~pjr.9977" target="_blank" rel="noopener noreferrer" class="relative z-10 block text-center w-full bg-zinc-800 hover:bg-zinc-700 text-amber-400 font-bold py-2.5 rounded-xl text-xs transition border border-zinc-700">สมัครคอร์สนี้</a>
                 </div>
 
-                <!-- คอร์ส 5 ครั้ง -->
-                <div class="bg-zinc-900/80 border border-zinc-800 p-6 rounded-2xl flex flex-col justify-between space-y-6">
-                    <div class="space-y-2">
+                <div class="glow-card bg-zinc-900/80 border border-zinc-800 p-6 rounded-2xl flex flex-col justify-between space-y-6">
+                    <div class="space-y-2 relative z-10">
                         <span class="text-xs font-semibold text-zinc-400">พื้นฐาน + ฝึกปฏิบัติ</span>
                         <h3 class="text-xl font-bold text-zinc-100">คอร์ส 5 ครั้ง</h3>
                         <div class="text-3xl font-extrabold text-amber-400 pt-1">5,999฿</div>
                         <p class="text-xs text-zinc-400 pt-2">ฝึกเทคนิคการลงเส้นและน้ำหนักมืออย่างละเอียด ต่อยอดรับงานได้จริง</p>
                     </div>
-                    <a href="https://line.me/ti/p/~pjr.9977" target="_blank" class="block text-center w-full bg-zinc-800 hover:bg-zinc-700 text-amber-400 font-bold py-2.5 rounded-xl text-xs transition border border-zinc-700">สมัครคอร์สนี้</a>
+                    <a href="https://line.me/ti/p/~pjr.9977" target="_blank" rel="noopener noreferrer" class="relative z-10 block text-center w-full bg-zinc-800 hover:bg-zinc-700 text-amber-400 font-bold py-2.5 rounded-xl text-xs transition border border-zinc-700">สมัครคอร์สนี้</a>
                 </div>
 
-                <!-- คอร์ส 7 ครั้ง -->
-                <div class="bg-zinc-900/80 border border-amber-500/60 p-6 rounded-2xl flex flex-col justify-between space-y-6 relative shadow-lg shadow-amber-500/10">
-                    <span class="absolute -top-3 right-4 bg-amber-500 text-zinc-950 text-[10px] font-bold px-2.5 py-0.5 rounded-full">แนะนำ + มีใบเซอร์</span>
-                    <div class="space-y-2">
+                <div class="glow-card bg-zinc-900/80 border border-amber-500/60 p-6 rounded-2xl flex flex-col justify-between space-y-6 relative shadow-lg shadow-amber-500/10">
+                    <span class="absolute -top-3 right-4 bg-amber-500 text-zinc-950 text-[10px] font-bold px-2.5 py-0.5 rounded-full z-10">แนะนำ + มีใบเซอร์</span>
+                    <div class="space-y-2 relative z-10">
                         <span class="text-xs font-semibold text-amber-400">ระดับมืออาชีพ</span>
                         <h3 class="text-xl font-bold text-zinc-100">คอร์ส 7 ครั้ง</h3>
                         <div class="text-3xl font-extrabold text-amber-400 pt-1">7,599฿</div>
                         <p class="text-xs text-zinc-300 pt-2">เจาะลึกเทคนิคการสักครบขั้นตอน <span class="text-amber-400 font-medium">พร้อมรับใบประกาศนียบัตร</span></p>
                     </div>
-                    <a href="https://line.me/ti/p/~pjr.9977" target="_blank" class="block text-center w-full bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold py-2.5 rounded-xl text-xs transition">สมัครคอร์สนี้</a>
+                    <a href="https://line.me/ti/p/~pjr.9977" target="_blank" rel="noopener noreferrer" class="relative z-10 block text-center w-full bg-gradient-to-r from-amber-400 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-zinc-950 font-bold py-2.5 rounded-xl text-xs transition">สมัครคอร์สนี้</a>
                 </div>
 
-                <!-- คอร์ส 12 ครั้ง -->
-                <div class="bg-zinc-900/80 border border-amber-500/40 p-6 rounded-2xl flex flex-col justify-between space-y-6">
-                    <div class="space-y-2">
+                <div class="glow-card bg-zinc-900/80 border border-amber-500/40 p-6 rounded-2xl flex flex-col justify-between space-y-6">
+                    <div class="space-y-2 relative z-10">
                         <span class="text-xs font-semibold text-amber-400">จัดเต็ม + มีใบเซอร์</span>
                         <h3 class="text-xl font-bold text-zinc-100">คอร์ส 12 ครั้ง</h3>
                         <div class="text-3xl font-extrabold text-amber-400 pt-1">10,999฿</div>
                         <p class="text-xs text-zinc-300 pt-2">สอนละเอียดทุกเทคนิคจนกว่าจะเป็น <span class="text-amber-400 font-medium">พร้อมรับใบประกาศนียบัตร</span></p>
                     </div>
-                    <a href="https://line.me/ti/p/~pjr.9977" target="_blank" class="block text-center w-full bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold py-2.5 rounded-xl text-xs transition">สมัครคอร์สนี้</a>
+                    <a href="https://line.me/ti/p/~pjr.9977" target="_blank" rel="noopener noreferrer" class="relative z-10 block text-center w-full bg-gradient-to-r from-amber-400 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-zinc-950 font-bold py-2.5 rounded-xl text-xs transition">สมัครคอร์สนี้</a>
                 </div>
             </div>
 
             <!-- ช่องทางสอบถามคอร์สเรียน -->
-            <div class="bg-zinc-900/60 border border-zinc-800 p-6 rounded-2xl text-center space-y-3">
+            <div class="bg-zinc-900/70 border border-zinc-800 p-6 rounded-2xl text-center space-y-3">
                 <p class="text-sm font-bold text-zinc-100">สนใจสมัครเรียนหรือสอบถามรายละเอียดเพิ่มเติม</p>
                 <p class="text-xs text-zinc-400">LINE ID: <span class="text-amber-400 font-semibold">pjr.9977</span> &nbsp;|&nbsp; Instagram: <span class="text-amber-400 font-semibold">@71s.atelier</span></p>
                 <div class="pt-2">
-                    <a href="https://line.me/ti/p/~pjr.9977" target="_blank" class="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold px-6 py-2.5 rounded-xl text-xs transition">
+                    <a href="https://line.me/ti/p/~pjr.9977" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold px-6 py-2.5 rounded-xl text-xs transition shadow-lg shadow-emerald-500/20">
                         ทัก LINE สอบถามคอร์สเรียน
                     </a>
                 </div>
             </div>
         </section>
 
-<!-- 4. AFTERCARE & PROCESS SECTION (เมนูใหม่) -->
+        <!-- 5. AFTERCARE & PROCESS SECTION -->
         <section id="page-aftercare" class="page-section max-w-4xl mx-auto px-4 py-12">
             <div class="text-center mb-10">
-                <h2 class="text-3xl font-extrabold text-zinc-100">ขั้นตอน & การดูแลรักษารอยสัก</h2>
+                <span class="text-xs font-semibold uppercase tracking-widest text-amber-400">Process & Care</span>
+                <h2 class="text-3xl font-extrabold text-zinc-100 mt-1">ขั้นตอน & การดูแลรักษารอยสัก</h2>
                 <p class="text-amber-500 text-sm font-medium mt-1">ข้อแนะนำสำคัญก่อนและหลังเข้ารับบริการสัก</p>
             </div>
 
             <div class="space-y-8">
                 <!-- ขั้นตอนการรับบริการ -->
-                <div class="bg-zinc-900/60 border border-zinc-800 p-6 rounded-2xl space-y-4">
+                <div class="bg-zinc-900/70 border border-zinc-800 p-6 rounded-2xl space-y-4">
                     <h3 class="text-lg font-bold text-amber-400 flex items-center gap-2">
                         <i data-lucide="list-checks" class="w-5 h-5"></i> ขั้นตอนการเข้ารับบริการ
                     </h3>
                     <div class="grid sm:grid-cols-4 gap-4 text-xs">
-                        <div class="p-3 bg-zinc-950 rounded-xl border border-zinc-800/80 space-y-1">
-                            <span class="text-amber-500 font-bold">01. ปรึกษาแบบ</span>
-                            <p class="text-zinc-400">ส่งรูป Ref ขนาด และตำแหน่งที่ต้องการทาง LINE</p>
+                        <div class="glow-card p-4 bg-zinc-950/90 rounded-xl border border-zinc-800/80 space-y-1.5">
+                            <span class="text-amber-400 font-bold relative z-10">01. ปรึกษาแบบ</span>
+                            <p class="text-zinc-400 relative z-10">ส่งรูป Ref ขนาด และตำแหน่งที่ต้องการทาง LINE</p>
                         </div>
-                        <div class="p-3 bg-zinc-950 rounded-xl border border-zinc-800/80 space-y-1">
-                            <span class="text-amber-500 font-bold">02. มัดจำ & จองคิว</span>
-                            <p class="text-zinc-400">มัดจำเพื่อล็อคคิว และเริ่มขั้นตอนการออกแบบ</p>
+                        <div class="glow-card p-4 bg-zinc-950/90 rounded-xl border border-zinc-800/80 space-y-1.5">
+                            <span class="text-amber-400 font-bold relative z-10">02. มัดจำ & จองคิว</span>
+                            <p class="text-zinc-400 relative z-10">มัดจำเพื่อล็อคคิว และเริ่มขั้นตอนการออกแบบ</p>
                         </div>
-                        <div class="p-3 bg-zinc-950 rounded-xl border border-zinc-800/80 space-y-1">
-                            <span class="text-amber-500 font-bold">03. สรุปแบบจริง</span>
-                            <p class="text-zinc-400">ปรับแต่งแบบจนกว่าจะพอใจก่อนวันสักจริง</p>
+                        <div class="glow-card p-4 bg-zinc-950/90 rounded-xl border border-zinc-800/80 space-y-1.5">
+                            <span class="text-amber-400 font-bold relative z-10">03. สรุปแบบจริง</span>
+                            <p class="text-zinc-400 relative z-10">ปรับแต่งแบบจนกว่าจะพอใจก่อนวันสักจริง</p>
                         </div>
-                        <div class="p-3 bg-zinc-950 rounded-xl border border-zinc-800/80 space-y-1">
-                            <span class="text-amber-500 font-bold">04. เข้าบริการ</span>
-                            <p class="text-zinc-400">เข้าสักที่สตูดิโอตามวันเวลาที่นัดหมาย</p>
+                        <div class="glow-card p-4 bg-zinc-950/90 rounded-xl border border-zinc-800/80 space-y-1.5">
+                            <span class="text-amber-400 font-bold relative z-10">04. เข้าบริการ</span>
+                            <p class="text-zinc-400 relative z-10">เข้าสักที่สตูดิโอตามวันเวลาที่นัดหมาย</p>
                         </div>
                     </div>
                 </div>
 
                 <!-- การเตรียมตัวก่อนสัก & การดูแลหลังสัก -->
                 <div class="grid sm:grid-cols-2 gap-6">
-                    <div class="bg-zinc-900/60 border border-zinc-800 p-6 rounded-2xl space-y-3">
-                        <h3 class="text-base font-bold text-zinc-100 flex items-center gap-2">
+                    <div class="glow-card bg-zinc-900/70 border border-zinc-800 p-6 rounded-2xl space-y-3">
+                        <h3 class="text-base font-bold text-zinc-100 flex items-center gap-2 relative z-10">
                             <i data-lucide="user-check" class="w-4 h-4 text-amber-400"></i> การเตรียมตัวก่อนมาสัก
                         </h3>
-                        <ul class="text-xs text-zinc-400 space-y-2 list-disc list-inside leading-relaxed">
+                        <ul class="text-xs text-zinc-300 space-y-2 list-disc list-inside leading-relaxed relative z-10">
                             <li>พักผ่อนให้เพียงพออย่างน้อย 6-8 ชั่วโมง</li>
                             <li>งดเครื่องดื่มแอลกอฮอล์ก่อนมาสักอย่างน้อย 24 ชม.</li>
                             <li>รับประทานอาหารให้อิ่มก่อนเริ่มงานสัก</li>
@@ -802,11 +809,11 @@
                         </ul>
                     </div>
 
-                    <div class="bg-zinc-900/60 border border-zinc-800 p-6 rounded-2xl space-y-3">
-                        <h3 class="text-base font-bold text-zinc-100 flex items-center gap-2">
+                    <div class="glow-card bg-zinc-900/70 border border-zinc-800 p-6 rounded-2xl space-y-3">
+                        <h3 class="text-base font-bold text-zinc-100 flex items-center gap-2 relative z-10">
                             <i data-lucide="heart-pulse" class="w-4 h-4 text-amber-400"></i> การดูแลรักษาหลังสัก
                         </h3>
-                        <ul class="text-xs text-zinc-400 space-y-2 list-disc list-inside leading-relaxed">
+                        <ul class="text-xs text-zinc-300 space-y-2 list-disc list-inside leading-relaxed relative z-10">
                             <li>ปิดแผ่นฟิล์มหรือพลาสติกตามเวลาที่ช่างแนะนำ</li>
                             <li>งดว่ายน้ำ ดำน้ำ และเล่นกีฬาที่เหงื่อออกมาก 1-2 สัปดาห์</li>
                             <li>ห้ามเกา แคะ หรือแกะสะเก็ดแผลเด็ดขาด</li>
@@ -816,495 +823,536 @@
                 </div>
             </div>
         </section>
-    <!-- ปุ่มลิงก์ไปยัง Facebook Page -->
-    <div class="text-center">
-        <a href="https://www.facebook.com/people/71s-Atelier-Tattoo/61564376957038/" target="_blank" class="inline-flex items-center gap-2 bg-[#E5EEE4] hover:bg-[#C0E1D2]/50 border border-[#C0E1D2] text-[#2B3A33] font-medium text-xs px-5 py-2.5 rounded-full transition shadow-sm">
-            <i data-lucide="facebook" class="w-4 h-4 text-blue-600"></i> ติดตามและดูผลงานอัปเดตบน Facebook Page
-        </a>
-    </div>
-</section>
+
         <!-- 6. BOOKING & ESTIMATOR SECTION -->
         <section id="page-booking" class="page-section max-w-4xl mx-auto px-4 py-12">
             <div class="text-center mb-10">
-                <h2 class="text-3xl font-extrabold text-zinc-100">จองคิวสัก</h2>
+                <span class="text-xs font-semibold uppercase tracking-widest text-amber-400">Booking & Estimator</span>
+                <h2 class="text-3xl font-extrabold text-zinc-100 mt-1">ประเมินราคา & จองคิวสัก</h2>
                 <p class="text-zinc-400 text-sm mt-1">กรอกข้อมูลและส่งรายละเอียดตรงเข้า LINE Official เพื่อยืนยันคิว</p>
             </div>
 
-            <div class="grid md:grid-cols-5 gap-8">
-                <!-- Interactive Form -->
-                <form id="bookingForm" class="md:col-span-5 bg-zinc-900/80 border border-zinc-800 p-6 md:p-8 rounded-2xl space-y-6">
-                    
-                   <!-- รายละเอียดลายสัก -->
-                    <div class="bg-zinc-950/80 border border-zinc-800/80 p-5 rounded-xl space-y-4">
-                        <div class="flex items-center gap-2 text-amber-500 font-bold text-sm">
-                            <i data-lucide="pen-tool" class="w-4 h-4"></i> รายละเอียดลายสัก
+            <form id="bookingForm" class="bg-zinc-900/85 border border-zinc-800 p-6 md:p-8 rounded-2xl space-y-6 shadow-2xl">
+                <!-- Step 1: รายละเอียดลายสัก & ประเมินราคาเบื้องต้น -->
+                <div class="bg-zinc-950/90 border border-zinc-800/90 p-5 rounded-xl space-y-4">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <div class="flex items-center gap-2 text-amber-400 font-bold text-sm">
+                            <i data-lucide="pen-tool" class="w-4 h-4"></i> Step 1: รายละเอียดลายสัก & ประเมินราคาเบื้องต้น
                         </div>
-                        <!-- สไตล์งานสัก และ ขนาดโดยประมาณ -->
-<div class="grid sm:grid-cols-2 gap-4">
-    <div>
-        <label class="block text-xs font-medium text-zinc-300 mb-1">สไตล์งานสัก</label>
-        <select id="styleSelect" class="w-full bg-white border border-zinc-300 rounded-lg px-4 py-2.5 text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
-            <option value="minimal">Minimal / Fine Line (งานเส้นบาง)</option>
-            <option value="font">Font / ตัวหนังสือ</option>
-            <option value="custom">Custom Design / ออกแบบใหม่</option>
-            <option value="color">งานสี / Color Tattoo</option>
-        </select>
-    </div>
-    <div>
-        <label class="block text-xs font-medium text-zinc-300 mb-1">ขนาดโดยประมาณ (เซนติเมตร)</label>
-        <!-- เปลี่ยนเป็น type="number" ให้มีปุ่มกดเลื่อนตัวเลขขึ้นลง -->
-        <input type="number" id="sizeInput" min="1" max="100" class="w-full bg-white border border-zinc-300 rounded-lg px-4 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="เช่น 5">
-    </div>
-</div>
-                    <!-- Step 2: ข้อมูลผู้จอง -->
-                    <!-- Step 2: กรอกข้อมูลจองคิว -->
-<div class="space-y-4">
-    <div class="flex items-center gap-2 text-amber-500 font-bold text-sm">
-        <i data-lucide="user-check" class="w-4 h-4"></i> Step 2: กรอกข้อมูลจองคิว
-    </div>
+                        <div class="text-xs bg-amber-500/10 border border-amber-500/30 px-3 py-1 rounded-full text-amber-300">
+                            ราคาประเมินเบื้องต้น: <strong id="estimatedPrice" class="text-amber-400 font-bold">฿500 - ฿650</strong>
+                        </div>
+                    </div>
 
-    <!-- แถวที่ 1: ชื่อ และ เบอร์โทรศัพท์ -->
-    <div class="grid sm:grid-cols-2 gap-4">
-        <div>
-            <label class="block text-xs font-medium text-zinc-300 mb-1">ชื่อ - นามสกุล / ชื่อเล่น *</label>
-            <!-- แก้ไข input ตรงนี้ -->
-            <input type="text" id="name" required class="w-full bg-white border border-zinc-300 rounded-lg px-4 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="เช่น กาย">
-        </div>
-        <div>
-            <label class="block text-xs font-medium text-zinc-300 mb-1">เบอร์โทรศัพท์ *</label>
-            <!-- แก้ไข input ตรงนี้ -->
-            <input type="tel" id="phone" required class="w-full bg-white border border-zinc-300 rounded-lg px-4 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="08X-XXX-XXXX">
-        </div>
-    </div>
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-300 mb-1">สไตล์งานสัก</label>
+                            <select id="styleSelect" onchange="calculatePrice()" class="w-full bg-white border border-zinc-300 rounded-lg px-4 py-2.5 text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                <option value="minimal">Minimal / Fine Line (งานเส้นบาง)</option>
+                                <option value="font">Font / ตัวหนังสือ</option>
+                                <option value="custom">Custom Design / ออกแบบใหม่</option>
+                                <option value="color">งานสี / Color Tattoo</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-300 mb-1">ขนาดโดยประมาณ (เซนติเมตร)</label>
+                            <input type="number" id="sizeInput" oninput="calculatePrice()" min="1" max="100" class="w-full bg-white border border-zinc-300 rounded-lg px-4 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="เช่น 5">
+                        </div>
+                    </div>
+                </div>
 
-     <!-- วันที่ และ เวลานัดคิว -->
-<div class="grid sm:grid-cols-2 gap-4">
-    <div>
-        <label class="block text-xs font-medium text-zinc-300 mb-1">วันที่ต้องการเข้าสัก *</label>
-        <input type="date" id="date" required class="w-full bg-white border border-zinc-300 rounded-lg px-4 py-2.5 text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
-    </div>
-    <div>
-        <label class="block text-xs font-medium text-zinc-300 mb-1">เวลานัดคิว *</label>
-        <!-- เปลี่ยนเป็น type="time" ให้มีตัวเลือกเวลามาตรฐานขึ้นมาเหมือนช่องวันที่ -->
-        <input type="time" id="timeSlot" required class="w-full bg-white border border-zinc-300 rounded-lg px-4 py-2.5 text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
-    </div>
-</div>
+                <!-- Step 2: กรอกข้อมูลจองคิว -->
+                <div class="space-y-4">
+                    <div class="flex items-center gap-2 text-amber-400 font-bold text-sm">
+                        <i data-lucide="user-check" class="w-4 h-4"></i> Step 2: กรอกข้อมูลจองคิว
+                    </div>
 
-    <!-- แถวที่ 3: รายละเอียดลายสัก -->
-    <div>
-        <label class="block text-xs font-medium text-zinc-300 mb-1">รายละเอียดลายสัก / แนบลิงก์รูปตัวอย่าง Ref</label>
-        <!-- แก้ไข textarea ตรงนี้ -->
-        <textarea id="detail" rows="3" class="w-full bg-white border border-zinc-300 rounded-lg px-4 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="อธิบายลายที่ต้องการ หรือวางลิงก์รูป Ref ตัวอย่าง"></textarea>
-    </div>
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-300 mb-1">ชื่อ - นามสกุล / ชื่อเล่น *</label>
+                            <input type="text" id="name" required class="w-full bg-white border border-zinc-300 rounded-lg px-4 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="เช่น กาย">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-300 mb-1">เบอร์โทรศัพท์ *</label>
+                            <input type="tel" id="phone" required class="w-full bg-white border border-zinc-300 rounded-lg px-4 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="08X-XXX-XXXX">
+                        </div>
+                    </div>
 
-    <!-- ปุ่มส่งข้อมูล -->
-    <button type="button" onclick="sendToLine()" class="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-zinc-950 font-bold py-3.5 rounded-xl transition shadow-lg shadow-amber-500/10 flex items-center justify-center gap-2">
-        <i data-lucide="send" class="w-5 h-5"></i> ส่งข้อมูลจองคิวทาง LINE Official
-    </button>
-</div>
-                </form>
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-300 mb-1">วันที่ต้องการเข้าสัก *</label>
+                            <input type="date" id="date" required class="w-full bg-white border border-zinc-300 rounded-lg px-4 py-2.5 text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-300 mb-1">เวลานัดคิว *</label>
+                            <input type="time" id="timeSlot" required class="w-full bg-white border border-zinc-300 rounded-lg px-4 py-2.5 text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-300 mb-1">รายละเอียดลายสัก / ตำแหน่งบนร่างกาย / ลิงก์รูปตัวอย่าง Ref</label>
+                        <textarea id="detail" rows="3" class="w-full bg-white border border-zinc-300 rounded-lg px-4 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="เช่น สักบริเวณท้องแขนซ้าย หรือวางลิงก์รูป Ref ตัวอย่าง"></textarea>
+                    </div>
+
+                    <button type="button" onclick="sendToLine()" class="w-full bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-zinc-950 font-bold py-3.5 rounded-xl transition shadow-xl shadow-amber-500/20 flex items-center justify-center gap-2 cursor-pointer">
+                        <i data-lucide="send" class="w-5 h-5"></i> ส่งข้อมูลจองคิวทาง LINE Official
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- 7. CONTACT SECTION -->
+        <section id="page-contact" class="page-section py-12 px-4 max-w-5xl mx-auto w-full">
+            <div class="text-center mb-10">
+                <span class="text-xs font-semibold uppercase tracking-widest text-amber-400">Get in Touch</span>
+                <h2 class="text-3xl font-extrabold text-zinc-100 mt-1">ช่องทางการติดต่อ</h2>
+                <p class="text-zinc-400 text-sm mt-1">สอบถามราคา ปรึกษาแบบลายสัก หรือขอเส้นทางมาสตูดิโอ</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- รายการช่องทางติดต่อ -->
+                <div class="space-y-4">
+                    <!-- Facebook -->
+                    <a href="https://www.facebook.com/people/71s-Atelier-Tattoo/61564376957038/" target="_blank" rel="noopener noreferrer"
+                       class="glow-card flex items-center gap-4 p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800/90 hover:border-amber-500/50 transition group">
+                        <div class="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-500 flex items-center justify-center shrink-0 group-hover:scale-105 transition relative z-10">
+                            <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+                                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                            </svg>
+                        </div>
+                        <div class="flex flex-col justify-center relative z-10">
+                            <span class="text-xs text-zinc-400 font-medium leading-none mb-1">Facebook Page</span>
+                            <span class="text-zinc-100 font-semibold text-base leading-tight">71's Atelier Tattoo</span>
+                        </div>
+                    </a>
+
+                    <!-- LINE -->
+                    <a href="https://line.me/ti/p/gWiYcwguby" target="_blank" rel="noopener noreferrer"
+                       class="glow-card flex items-center gap-4 p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800/90 hover:border-amber-500/50 transition group">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition relative z-10">
+                            <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+                                <path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.412-.105-.53-.284l-2.03-2.909v2.535c0 .345-.282.63-.63.63-.345 0-.627-.285-.627-.63V8.108c0-.27.174-.51.432-.596.064-.021.132-.031.2-.031.21 0 .41.105.528.285l2.031 2.908V8.108c0-.345.282-.63.63-.63.345 0 .627.285.627.63v4.771zm-5.741 0c0 .345-.282.63-.63.63-.345 0-.627-.285-.627-.63V8.108c0-.345.282-.63.63-.63.345 0 .627.285.627.63v4.771zm-2.43 0c0 .345-.282.63-.627.63H4.326c-.345 0-.627-.285-.627-.63V8.108c0-.345.282-.63.627-.63.345 0 .627.285.627.63v4.14h1.756c.346 0 .627.285.627.63zM24 10.314c0-4.797-4.908-8.698-10.94-8.698C7.027 1.616 2 5.517 2 10.314c0 4.298 3.897 7.893 9.152 8.563.357.077.843.236.966.54.11.272.072.701.036 1.002-.061.503-.277 1.968-.311 2.389-.052.628.288.618.604.409 3.125-2.067 8.463-4.985 8.463-8.601-.001-.101.001-.202 0-.302z"/>
+                            </svg>
+                        </div>
+                        <div class="flex flex-col justify-center relative z-10">
+                            <span class="text-xs text-zinc-400 font-medium leading-none mb-1">LINE Official Account</span>
+                            <span class="text-zinc-100 font-semibold text-base leading-tight">@71satelier</span>
+                        </div>
+                    </a>
+
+                    <!-- Instagram -->
+                    <a href="https://instagram.com/71s.atelier" target="_blank" rel="noopener noreferrer"
+                       class="glow-card flex items-center gap-4 p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800/90 hover:border-amber-500/50 transition group">
+                        <div class="w-12 h-12 rounded-xl bg-pink-500/10 border border-pink-500/20 text-pink-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition relative z-10">
+                            <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+                                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                            </svg>
+                        </div>
+                        <div class="flex flex-col justify-center relative z-10">
+                            <span class="text-xs text-zinc-400 font-medium leading-none mb-1">Instagram</span>
+                            <span class="text-zinc-100 font-semibold text-base leading-tight">@71s.atelier</span>
+                        </div>
+                    </a>
+
+                    <!-- Location -->
+                    <div class="glow-card flex items-center gap-4 p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800/90">
+                        <div class="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 relative z-10">
+                            <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+                                <path d="M12 0c-4.198 0-8 3.403-8 7.602 0 4.198 3.469 9.21 8 16.398 4.531-7.188 8-12.2 8-16.398 0-4.199-3.801-7.602-8-7.602zm0 11c-1.657 0-3-1.343-3-3s1.343-3 3-3 3 1.343 3 3-1.343 3-3 3z"/>
+                            </svg>
+                        </div>
+                        <div class="flex flex-col justify-center relative z-10">
+                            <span class="text-xs text-zinc-400 font-medium leading-none mb-1">ที่ตั้งสตูดิโอ</span>
+                            <span class="text-zinc-100 font-semibold text-base leading-tight">คลองหก ปทุมธานี (ใกล้ มทร.ธัญบุรี)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- แผนที่ Google Maps -->
+                <div class="p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800/90 flex flex-col">
+                    <div class="mb-3">
+                        <h3 class="text-sm font-semibold text-zinc-200">แผนที่การเดินทาง</h3>
+                        <p class="text-xs text-zinc-400">มทร.ธัญบุรี คลองหก ปทุมธานี</p>
+                    </div>
+                    <div class="w-full h-64 md:h-full rounded-xl overflow-hidden border border-zinc-800/80 min-h-[220px]">
+                        <iframe 
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15485.459461141123!2d100.7208883!3d14.0371457!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x311d830a618e7d21%3A0xb30cfbb949d28db7!2z4Lih4Lir4Liy4LiC4LmJ4Liy4LiB4Liy4Lij4LmA4LiX4LiE4LmC4LiZ4LmC4LiX4Lij4Li04Lih4Liy4LmE4LiX4LiiIOC4hOC4Lil4Lit4LiH4Lir4LiB!5e0!3m2!1sth!2sth!4v1700000000000!5m2!1sth!2sth" 
+                            width="100%" 
+                            height="100%" 
+                            style="border:0;" 
+                            allowfullscreen="" 
+                            loading="lazy" 
+                            referrerpolicy="no-referrer-when-downgrade">
+                        </iframe>
+                    </div>
+                </div>
             </div>
         </section>
-<script>
-function sendToLine() {
-    // ดึงข้อมูลจาก id ในหน้าเว็บของคุณ
-    const fullname = document.getElementById('name')?.value;
-    const phone = document.getElementById('phone')?.value;
-    const date = document.getElementById('date')?.value;
-    const position = document.getElementById('bodyPart')?.value;
-    const details = document.getElementById('detail')?.value || 'ไม่มีข้อมูลเพิ่มเติม';
 
-    // ตรวจสอบข้อมูลที่จำเป็น
-    if (!fullname || !phone || !date || !position) {
-        alert('กรุณากรอกข้อมูลที่มีเครื่องหมาย * ให้ครบถ้วน');
-        return;
-    }
-
-    // จัดข้อความส่งเข้า LINE
-    const message = `📌 *รายละเอียดการจองคิวสัก (71's Atelier)*\n` +
-                    `--------------------------------\n` +
-                    `👤 *ชื่อ-นามสกุล/ชื่อเล่น:* ${fullname}\n` +
-                    `📞 *เบอร์โทรศัพท์:* ${phone}\n` +
-                    `📅 *วันที่ต้องการเข้าสัก:* ${date}\n` +
-                    `📍 *ตำแหน่งบนร่างกาย:* ${position}\n` +
-                    `📝 *รายละเอียด/Ref:* ${details}\n` +
-                    `--------------------------------\n` +
-                    `ส่งข้อมูลจากเว็บไซต์ 71's Atelier Tattoo`;
-
-    const lineID = "@71satelier"; 
-    const lineUrl = `https://line.me/R/oaMessage/${lineID}/?${encodeURIComponent(message)}`;
-    window.open(lineUrl, '_blank');
-}
-</script>
-        <!-- 5. CONTACT SECTION -->
-<section id="page-contact" class="page-section hidden py-12 px-4 max-w-5xl mx-auto w-full">
-    <div class="text-center mb-10">
-        <h2 class="text-3xl font-extrabold text-zinc-100">ช่องทางการติดต่อ</h2>
-        <p class="text-zinc-400 text-sm mt-1">สอบถามราคา ปรึกษาแบบลายสัก หรือขอเส้นทางมาสตูดิโอ</p>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- รายการช่องทางติดต่อ -->
-        <div class="space-y-4">
-            
-            <!-- Facebook -->
-            <a href="https://www.facebook.com/people/71s-Atelier-Tattoo/61564376957038/" target="_blank" 
-               class="flex items-center gap-4 p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800/80 hover:border-amber-500/50 transition group">
-                <div class="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-500 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
-                    <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
-                        <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-                    </svg>
-                </div>
-                <div class="flex flex-col justify-center">
-                    <span class="text-xs text-zinc-400 font-medium leading-none mb-1">Facebook Page</span>
-                    <span class="text-zinc-100 font-semibold text-base leading-tight">71's Atelier Tattoo</span>
-                </div>
-            </a>
-
-            <!-- LINE -->
-            <a href="https://line.me/ti/p/gWiYcwguby" target="_blank" 
-               class="flex items-center gap-4 p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800/80 hover:border-amber-500/50 transition group">
-                <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
-                    <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
-                        <path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.412-.105-.53-.284l-2.03-2.909v2.535c0 .345-.282.63-.63.63-.345 0-.627-.285-.627-.63V8.108c0-.27.174-.51.432-.596.064-.021.132-.031.2-.031.21 0 .41.105.528.285l2.031 2.908V8.108c0-.345.282-.63.63-.63.345 0 .627.285.627.63v4.771zm-5.741 0c0 .345-.282.63-.63.63-.345 0-.627-.285-.627-.63V8.108c0-.345.282-.63.63-.63.345 0 .627.285.627.63v4.771zm-2.43 0c0 .345-.282.63-.627.63H4.326c-.345 0-.627-.285-.627-.63V8.108c0-.345.282-.63.627-.63.345 0 .627.285.627.63v4.14h1.756c.346 0 .627.285.627.63zM24 10.314c0-4.797-4.908-8.698-10.94-8.698C7.027 1.616 2 5.517 2 10.314c0 4.298 3.897 7.893 9.152 8.563.357.077.843.236.966.54.11.272.072.701.036 1.002-.061.503-.277 1.968-.311 2.389-.052.628.288.618.604.409 3.125-2.067 8.463-4.985 8.463-8.601-.001-.101.001-.202 0-.302z"/>
-                    </svg>
-                </div>
-                <div class="flex flex-col justify-center">
-                    <span class="text-xs text-zinc-400 font-medium leading-none mb-1">LINE Official Account</span>
-                    <span class="text-zinc-100 font-semibold text-base leading-tight">@71satelier</span>
-                </div>
-            </a>
-
-            <!-- Instagram -->
-            <a href="https://instagram.com/71s.atelier" target="_blank" 
-               class="flex items-center gap-4 p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800/80 hover:border-amber-500/50 transition group">
-                <div class="w-12 h-12 rounded-xl bg-pink-500/10 border border-pink-500/20 text-pink-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
-                    <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
-                        <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
-                    </svg>
-                </div>
-                <div class="flex flex-col justify-center">
-                    <span class="text-xs text-zinc-400 font-medium leading-none mb-1">Instagram</span>
-                    <span class="text-zinc-100 font-semibold text-base leading-tight">@71s.atelier</span>
-                </div>
-            </a>
-
-            <!-- Location -->
-            <div class="flex items-center gap-4 p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800/80">
-                <div class="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-500 flex items-center justify-center shrink-0">
-                    <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
-                        <path d="M12 0c-4.198 0-8 3.403-8 7.602 0 4.198 3.469 9.21 8 16.398 4.531-7.188 8-12.2 8-16.398 0-4.199-3.801-7.602-8-7.602zm0 11c-1.657 0-3-1.343-3-3s1.343-3 3-3 3 1.343 3 3-1.343 3-3 3z"/>
-                    </svg>
-                </div>
-                <div class="flex flex-col justify-center">
-                    <span class="text-xs text-zinc-400 font-medium leading-none mb-1">ที่ตั้งสตูดิโอ</span>
-                    <span class="text-zinc-100 font-semibold text-base leading-tight">คลองหก ปทุมธานี (ใกล้ มทร.ธัญบุรี)</span>
-                </div>
-            </div>
-
-        </div>
-
-        <!-- แผนที่ Google Maps -->
-        <div class="p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800/80 flex flex-col">
-            <div class="mb-3">
-                <h3 class="text-sm font-semibold text-zinc-200">แผนที่การเดินทาง</h3>
-                <p class="text-xs text-zinc-400">มทร.ธัญบุรี คลองหก ปทุมธานี</p>
-            </div>
-            <div class="w-full h-64 md:h-full rounded-xl overflow-hidden border border-zinc-800/60 min-h-[220px]">
-                <iframe 
-                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15485.459461141123!2d100.7208883!3d14.0371457!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x311d830a618e7d21%3A0xb30cfbb949d28db7!2z4Lih4Lir4Liy4LiC4LmJ4Liy4LiB4Liy4Lij4LmA4LiX4LiE4LmC4LiZ4LmC4LiX4Lij4Li04Lih4Liy4LmE4LiX4LiiIOC4hOC4Lil4Lit4LiH4Lir4LiB!5e0!3m2!1sth!2sth!4v1700000000000!5m2!1sth!2sth" 
-                    width="100%" 
-                    height="100%" 
-                    style="border:0;" 
-                    allowfullscreen="" 
-                    loading="lazy" 
-                    referrerpolicy="no-referrer-when-downgrade">
-                </iframe>
-            </div>
-        </div>
-    </div>
-</section>
+    </main>
 
     <!-- Footer -->
-    <footer class="bg-zinc-950 border-t border-zinc-900 py-6 text-center text-xs text-zinc-500">
-        <p>© 2026 71's Atelier Tattoo. All rights reserved.</p>
+    <footer class="bg-zinc-950 text-zinc-300 border-t border-zinc-800/80 pt-12 pb-8 relative z-10">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-10">
+                <!-- คอลัมน์ที่ 1: โลโก้ & รายละเอียดร้าน -->
+                <div class="space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-amber-500 text-zinc-950 font-display font-black flex items-center justify-center text-base border-2 border-amber-300 shadow-md shadow-amber-500/20">71</div>
+                        <span class="font-display font-bold text-base text-zinc-100 tracking-wide">71's Atelier Tattoo</span>
+                    </div>
+                    <p class="text-xs text-zinc-400 leading-relaxed">
+                        #PRIVATE TATTOO STUDIO<br>
+                        สตูดิโอสักส่วนตัว บรรยากาศเป็นกันเอง สะอาด ปลอดภัย ออกแบบประณีตตามความต้องการของคุณ
+                    </p>
+                </div>
+
+                <!-- คอลัมน์ที่ 2: เมนูลัด -->
+                <div>
+                    <h3 class="text-sm font-bold text-zinc-100 mb-4 border-b border-amber-500/40 pb-1 inline-block">เมนูลัด</h3>
+                    <ul class="space-y-2 text-xs">
+                        <li><a href="javascript:void(0)" onclick="switchPage('home')" class="hover:text-amber-400 transition">หน้าแรก</a></li>
+                        <li><a href="javascript:void(0)" onclick="switchPage('about')" class="hover:text-amber-400 transition">เกี่ยวกับร้าน</a></li>
+                        <li><a href="javascript:void(0)" onclick="switchPage('gallery')" class="hover:text-amber-400 transition">ผลงานสัก</a></li>
+                        <li><a href="javascript:void(0)" onclick="switchPage('services')" class="hover:text-amber-400 transition">บริการ & อัตราค่าบริการ</a></li>
+                        <li><a href="javascript:void(0)" onclick="switchPage('promotions')" class="hover:text-amber-400 transition">โปรโมชั่น</a></li>
+                        <li><a href="javascript:void(0)" onclick="switchPage('courses')" class="hover:text-amber-400 transition">คอร์สเรียนสัก</a></li>
+                        <li><a href="javascript:void(0)" onclick="switchPage('aftercare')" class="hover:text-amber-400 transition">ข้อปฏิบัติก่อนสัก</a></li>
+                    </ul>
+                </div>
+
+                <!-- คอลัมน์ที่ 3: ข้อมูลติดต่อ & เวลาทำการ -->
+                <div class="space-y-3">
+                    <h3 class="text-sm font-bold text-zinc-100 mb-4 border-b border-amber-500/40 pb-1 inline-block">71's Atelier Studio</h3>
+                    <p class="text-xs text-zinc-400 leading-relaxed">
+                        คลองหก ปทุมธานี<br>
+                        (ใกล้ มหาวิทยาลัยเทคโนโลยีราชมงคลธัญบุรี)
+                    </p>
+                    <div class="space-y-1.5 text-xs text-zinc-300 pt-1">
+                        <p class="flex items-center gap-2">
+                            <i data-lucide="clock" class="w-4 h-4 text-amber-400"></i>
+                            <span>เปิดบริการตามคิว นัดหมายล่วงหน้า</span>
+                        </p>
+                        <p class="flex items-center gap-2">
+                            <i data-lucide="map-pin" class="w-4 h-4 text-amber-400"></i>
+                            <span>อ.คลองหลวง จ.ปทุมธานี 12110</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- คอลัมน์ที่ 4: ช่องทางโซเชียลมีเดีย -->
+                <div>
+                    <h3 class="text-sm font-bold text-zinc-100 mb-4 border-b border-amber-500/40 pb-1 inline-block">ติดตามผลงาน</h3>
+                    <p class="text-xs text-zinc-400 mb-4">สอบถามราคา ปรึกษาแบบสัก หรือนัดคิวผ่านช่องทางออนไลน์</p>
+                    <div class="flex flex-wrap gap-3">
+                        <a href="https://www.facebook.com/people/71s-Atelier-Tattoo/61564376957038/" target="_blank" rel="noopener noreferrer" title="Facebook Page"
+                           class="w-10 h-10 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-amber-400 hover:border-amber-500/50 hover:bg-zinc-800 transition">
+                            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                            </svg>
+                        </a>
+                        <a href="https://www.instagram.com/71s.atelier" target="_blank" rel="noopener noreferrer" title="Instagram"
+                           class="w-10 h-10 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-amber-400 hover:border-amber-500/50 hover:bg-zinc-800 transition">
+                            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                            </svg>
+                        </a>
+                        <a href="https://line.me/ti/p/~@71satelier" target="_blank" rel="noopener noreferrer" title="LINE Official"
+                           class="w-10 h-10 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-amber-400 hover:border-amber-500/50 hover:bg-zinc-800 transition">
+                            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                                <path d="M19.365 9.863c.349 0 .63.285.63.631 0 .348-.281.63-.63.63h-2.425v1.125h2.425c.349 0 .63.283.63.63 0 .348-.281.63-.63.63h-3.055c-.349 0-.63-.283-.63-.63V8.109c0-.348.281-.63.63-.63h3.055c.349 0 .63.282.63.63 0 .348-.281.63-.63.63h-2.425v1.124h2.425zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.412-.105-.53-.285l-2.222-3.212v2.835c0 .348-.282.63-.63.63-.349 0-.63-.282-.63-.63V8.109c0-.27.173-.51.43-.595.064-.022.133-.033.201-.033.21 0 .411.106.528.287l2.223 3.212V8.109c0-.348.282-.63.631-.63.348 0 .63.282.63.63v4.77zm-6.236 0c0 .348-.282.63-.63.63-.349 0-.63-.282-.63-.63V8.109c0-.348.281-.63.63-.63.348 0 .63.282.63.63v4.77zm-2.327 0c0 .348-.282.63-.63.63h-2.425c-.349 0-.63-.282-.63-.63V8.109c0-.348.281-.63.63-.63.348 0 .63.282.63.63v4.14h2.425c.348 0 .63.283.63.63zM24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08-.085.643-.388 2.513-.423 2.802-.057.472.217.925.689.925.267 0 .506-.153.673-.324 3.731-3.791 7.157-7.397 9.808-10.432C23.111 13.069 24 11.758 24 10.314z"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-zinc-900 pt-6 text-center text-xs text-zinc-500">
+                <p>© 2026 71's Atelier Tattoo. All rights reserved.</p>
+            </div>
+        </div>
     </footer>
+
+    <!-- ปุ่มลัดลอยมุมขวาล่าง (ทัก LINE ด่วน + เลื่อนขึ้นบนสุด) -->
+    <div class="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-2.5">
+        <button id="backToTopBtn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="hidden w-10 h-10 rounded-full bg-zinc-900/90 hover:bg-amber-500 text-zinc-300 hover:text-zinc-950 border border-zinc-700/80 shadow-lg backdrop-blur-md items-center justify-center transition cursor-pointer" title="กลับขึ้นด้านบน">
+            <i data-lucide="arrow-up" class="w-4 h-4"></i>
+        </button>
+        <a href="https://line.me/ti/p/gWiYcwguby" target="_blank" rel="noopener noreferrer" class="group flex items-center gap-2 bg-zinc-900/95 hover:bg-emerald-500 text-zinc-100 hover:text-zinc-950 border border-emerald-500/50 pl-3.5 pr-4 py-2.5 rounded-full shadow-2xl shadow-black/60 backdrop-blur-md transition-all duration-300">
+            <span class="relative flex h-2.5 w-2.5">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500 group-hover:bg-zinc-950"></span>
+            </span>
+            <span class="text-xs font-bold tracking-wide">แชท LINE สอบถาม</span>
+        </a>
+    </div>
+
+    <!-- Lightbox Modal สำหรับกดดูรูปขนาดใหญ่ -->
+    <div id="imageLightbox" class="fixed inset-0 z-[9999] hidden bg-black/90 backdrop-blur-md flex items-center justify-center p-4" onclick="closeLightbox(event)">
+        <button type="button" onclick="closeLightbox(event, true)" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-zinc-800/90 hover:bg-amber-500 text-zinc-100 hover:text-zinc-950 flex items-center justify-center text-2xl font-bold transition z-10 cursor-pointer" title="ปิด">&times;</button>
+        <button type="button" id="lightboxPrev" onclick="changeLightboxImage(-1, event)" class="absolute left-3 sm:left-6 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-zinc-800/80 hover:bg-amber-500 text-zinc-100 hover:text-zinc-950 flex items-center justify-center text-2xl font-bold transition z-10 cursor-pointer" title="รูปก่อนหน้า">&#8249;</button>
+        <div class="relative max-w-4xl max-h-[88vh] flex flex-col items-center justify-center" onclick="event.stopPropagation()">
+            <img id="lightboxImg" src="" alt="รูปขยายขนาดใหญ่" class="max-w-[90vw] max-h-[82vh] object-contain rounded-xl border border-amber-500/30 shadow-2xl">
+            <p id="lightboxCounter" class="text-xs text-amber-400/90 mt-3 font-medium tracking-wider"></p>
+        </div>
+        <button type="button" id="lightboxNext" onclick="changeLightboxImage(1, event)" class="absolute right-3 sm:right-6 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-zinc-800/80 hover:bg-amber-500 text-zinc-100 hover:text-zinc-950 flex items-center justify-center text-2xl font-bold transition z-10 cursor-pointer" title="รูปถัดไป">&#8250;</button>
+    </div>
 
     <!-- Scripts -->
     <script>
-        // Initialize Icons
+        // 1. สร้างไอคอน Lucide
         lucide.createIcons();
 
-        // Navigation Switcher
+        // 2. สลับหน้าเว็บ (Navigation Switcher)
         function switchPage(pageId) {
             document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
-            document.getElementById('page-' + pageId).classList.add('active');
+            const target = document.getElementById('page-' + pageId);
+            if (target) target.classList.add('active');
             
             document.querySelectorAll('.nav-btn').forEach(btn => {
-                btn.classList.remove('text-amber-400', 'bg-zinc-800/80', 'font-medium');
+                btn.classList.remove('text-amber-400', 'bg-zinc-800/90', 'font-medium');
                 btn.classList.add('text-zinc-400');
             });
             const activeNav = document.getElementById('nav-' + pageId);
             if (activeNav) {
                 activeNav.classList.remove('text-zinc-400');
-                activeNav.classList.add('text-amber-400', 'bg-zinc-800/80', 'font-medium');
+                activeNav.classList.add('text-amber-400', 'bg-zinc-800/90', 'font-medium');
+                activeNav.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
             }
             window.scrollTo({ top: 0, behavior: 'smooth' });
+            triggerRevealCheck();
         }
 
-        // Live Price Calculator
+        // 3. คำนวณราคาประเมินเบื้องต้นแบบเรียลไทม์
         function calculatePrice() {
-            const style = document.getElementById('styleSelect').value;
-            const size = parseFloat(document.getElementById('sizeInput').value) || 0;
-            let basePrice = 500;
+            const style = document.getElementById('styleSelect')?.value || 'minimal';
+            const size = parseFloat(document.getElementById('sizeInput')?.value) || 0;
             let ratePerCm = 100;
 
-            if(style === 'custom') ratePerCm = 150;
-            if(style === 'color') ratePerCm = 180;
+            if (style === 'custom') ratePerCm = 150;
+            if (style === 'color') ratePerCm = 180;
 
-            let minPrice = Math.max(500, Math.round(size * ratePerCm));
-            let maxPrice = Math.round(minPrice * 1.3);
+            const minPrice = Math.max(500, Math.round(size * ratePerCm));
+            const maxPrice = Math.round(minPrice * 1.3);
 
-            document.getElementById('estimatedPrice').innerText = `฿${minPrice.toLocaleString()} - ฿${maxPrice.toLocaleString()}`;
+            const priceEl = document.getElementById('estimatedPrice');
+            if (priceEl) {
+                priceEl.innerText = `฿${minPrice.toLocaleString()} - ฿${maxPrice.toLocaleString()}`;
+            }
         }
 
-        // Send Form Data to LINE
-        document.getElementById('bookingForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const name = document.getElementById('name').value;
-            const phone = document.getElementById('phone').value;
-            const date = document.getElementById('date').value;
-            const bodyPart = document.getElementById('bodyPart').value;
-            const style = document.getElementById('styleSelect').options[document.getElementById('styleSelect').selectedIndex].text;
-            const size = document.getElementById('sizeInput').value;
-            const estPrice = document.getElementById('estimatedPrice').innerText;
-            const detail = document.getElementById('detail').value;
+        // 4. ส่งข้อมูลจองคิวเข้า LINE Official จริง
+        function sendToLine() {
+            const styleEl = document.getElementById('styleSelect');
+            const style = styleEl ? styleEl.options[styleEl.selectedIndex].text : '-';
+            const size = document.getElementById('sizeInput')?.value.trim();
+            const estPrice = document.getElementById('estimatedPrice')?.innerText || '-';
+            const fullname = document.getElementById('name')?.value.trim();
+            const phone = document.getElementById('phone')?.value.trim();
+            const date = document.getElementById('date')?.value;
+            const timeSlot = document.getElementById('timeSlot')?.value;
+            const details = document.getElementById('detail')?.value.trim() || 'ไม่มีข้อมูลเพิ่มเติม';
 
-            const text = `สวัสดีครับ ต้องการจองคิวสัก (71's Atelier Tattoo)%0A` +
-                         `--------------------%0A` +
-                         `👤 ชื่อ: ${encodeURIComponent(name)}%0A` +
-                         `📞 เบอร์โทร: ${encodeURIComponent(phone)}%0A` +
-                         `📅 วันที่ต้องการ: ${encodeURIComponent(date)}%0A` +
-                         `📍 ตำแหน่ง: ${encodeURIComponent(bodyPart)}%0A` +
-                         `🎨 สไตล์: ${encodeURIComponent(style)}%0A` +
-                         `📏 ขนาด: ${encodeURIComponent(size)} ซม.%0A` +
-                         `💰 ราคาประเมินหน้าเว็บ: ${encodeURIComponent(estPrice)}%0A` +
-                         `📝 รายละเอียด/Ref: ${encodeURIComponent(detail)}`;
+            if (!fullname || !phone || !date || !timeSlot) {
+                alert('กรุณากรอกข้อมูลที่มีเครื่องหมาย * ให้ครบถ้วน (ชื่อ, เบอร์โทร, วันที่ และเวลานัดคิว)');
+                return;
+            }
 
-            window.location.href = `https://line.me/ti/p/gWiYcwguby?text=${text}`;
+            const sizeText = size ? `${size} ซม.` : 'ยังไม่ระบุ';
+
+            const message = `📌 รายละเอียดการจองคิวสัก (71's Atelier Tattoo)\n` +
+                            `--------------------------------\n` +
+                            `👤 ชื่อ-นามสกุล/ชื่อเล่น: ${fullname}\n` +
+                            `📞 เบอร์โทรศัพท์: ${phone}\n` +
+                            `📅 วันที่ต้องการเข้าสัก: ${date}\n` +
+                            `⏰ เวลานัดคิว: ${timeSlot} น.\n` +
+                            `🎨 สไตล์งานสัก: ${style}\n` +
+                            `📏 ขนาดโดยประมาณ: ${sizeText}\n` +
+                            `💰 ราคาประเมินหน้าเว็บ: ${estPrice}\n` +
+                            `📝 รายละเอียด/Ref: ${details}\n` +
+                            `--------------------------------\n` +
+                            `ส่งข้อมูลจากเว็บไซต์ 71's Atelier Tattoo`;
+
+            const lineID = "@71satelier";
+            const lineUrl = `https://line.me/R/oaMessage/${lineID}/?${encodeURIComponent(message)}`;
+            window.open(lineUrl, '_blank');
+        }
+
+        // 5. ระบบรีวิวลูกค้า + แนบรูปภาพ
+        async function addComment(event) {
+            event.preventDefault();
+            const nameInput = document.getElementById('commenterName');
+            const textInput = document.getElementById('commentText');
+            const imageInput = document.getElementById('commentImage');
+
+            const name = nameInput.value.trim();
+            const text = textInput.value.trim();
+            const file = imageInput.files[0];
+
+            if (!name || !text) return;
+
+            let imageDataUrl = '';
+            if (file) {
+                imageDataUrl = await convertFileToBase64(file);
+            }
+
+            const newReview = { name, text, image: imageDataUrl };
+            const savedReviews = JSON.parse(localStorage.getItem('user_reviews') || '[]');
+            savedReviews.unshift(newReview);
+            localStorage.setItem('user_reviews', JSON.stringify(savedReviews));
+
+            renderReviewCard(newReview, true);
+
+            nameInput.value = '';
+            textInput.value = '';
+            imageInput.value = '';
+        }
+
+        function convertFileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+            });
+        }
+
+        function renderReviewCard(review, isNew = false) {
+            const grid = document.getElementById('reviewsGrid');
+            if (!grid) return;
+
+            const card = document.createElement('div');
+            card.className = "glow-card bg-zinc-900/80 border border-amber-500/40 rounded-2xl p-6 space-y-4 flex flex-col justify-between";
+            
+            const imageHtml = review.image ? `
+                <div class="w-full h-48 rounded-xl overflow-hidden border border-zinc-800 bg-zinc-950 mt-2">
+                    <img src="${review.image}" alt="รูปภาพรีวิว" class="w-full h-full object-cover">
+                </div>
+            ` : '';
+
+            card.innerHTML = `
+                <div class="space-y-3 relative z-10">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-1 text-amber-400 text-sm">★ ★ ★ ★ ★</div>
+                        ${isNew ? '<span class="text-[10px] bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded-full font-semibold">ใหม่ล่าสุด</span>' : ''}
+                    </div>
+                    <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">"${escapeHtml(review.text)}"</p>
+                    ${imageHtml}
+                </div>
+                <span class="text-[11px] text-amber-400/90 font-medium relative z-10">โดย ${escapeHtml(review.name)}</span>
+            `;
+
+            grid.prepend(card);
+        }
+
+        function escapeHtml(text) {
+            return text.replace(/[&<>"']/g, function(m) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m];
+            });
+        }
+
+        // 6. ลูกเล่นแสงสีทองตามเมาส์บนการ์ด (Mouse Spotlight)
+        document.addEventListener('mousemove', function(e) {
+            const card = e.target.closest('.glow-card');
+            if (!card) return;
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+            card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+        });
+
+        // 7. แอนิเมชันลอยขึ้นเมื่อเลื่อนหน้าจอ + ปุ่มกลับขึ้นบนสุด
+        function triggerRevealCheck() {
+            document.querySelectorAll('.reveal-item').forEach((el, idx) => {
+                const rect = el.getBoundingClientRect();
+                if (rect.top < window.innerHeight - 40) {
+                    setTimeout(() => el.classList.add('is-visible'), (idx % 5) * 70);
+                }
+            });
+        }
+        window.addEventListener('scroll', () => {
+            triggerRevealCheck();
+            const topBtn = document.getElementById('backToTopBtn');
+            if (topBtn) {
+                if (window.scrollY > 300) {
+                    topBtn.classList.remove('hidden');
+                    topBtn.classList.add('flex');
+                } else {
+                    topBtn.classList.add('hidden');
+                    topBtn.classList.remove('flex');
+                }
+            }
+        });
+
+        // 8. ระบบคลิกดูรูปภาพขนาดใหญ่ (Lightbox)
+        let currentLightboxList = [];
+        let currentLightboxIndex = 0;
+
+        document.addEventListener('click', function(e) {
+            const img = e.target.closest('#page-about img, #page-gallery img, #page-promotions img, #reviewsGrid img');
+            if (!img) return;
+
+            const section = img.closest('section') || document.getElementById('reviewsGrid');
+            const imgsInSection = Array.from(section.querySelectorAll('img')).filter(el => el.style.display !== 'none');
+            
+            currentLightboxList = imgsInSection.map(el => el.src);
+            currentLightboxIndex = imgsInSection.indexOf(img);
+            if (currentLightboxIndex === -1) {
+                currentLightboxList = [img.src];
+                currentLightboxIndex = 0;
+            }
+
+            openLightbox();
+        });
+
+        function openLightbox() {
+            const modal = document.getElementById('imageLightbox');
+            const modalImg = document.getElementById('lightboxImg');
+            const counter = document.getElementById('lightboxCounter');
+            const prevBtn = document.getElementById('lightboxPrev');
+            const nextBtn = document.getElementById('lightboxNext');
+
+            modalImg.src = currentLightboxList[currentLightboxIndex];
+            if (currentLightboxList.length > 1) {
+                counter.textContent = `${currentLightboxIndex + 1} / ${currentLightboxList.length}`;
+                prevBtn.style.display = 'flex';
+                nextBtn.style.display = 'flex';
+            } else {
+                counter.textContent = '';
+                prevBtn.style.display = 'none';
+                nextBtn.style.display = 'none';
+            }
+
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox(event, force = false) {
+            if (force || (event && event.target.id === 'imageLightbox')) {
+                document.getElementById('imageLightbox').classList.add('hidden');
+                document.body.style.overflow = '';
+            }
+        }
+
+        function changeLightboxImage(step, event) {
+            if (event) event.stopPropagation();
+            if (currentLightboxList.length <= 1) return;
+            currentLightboxIndex = (currentLightboxIndex + step + currentLightboxList.length) % currentLightboxList.length;
+            openLightbox();
+        }
+
+        document.addEventListener('keydown', function(e) {
+            const modal = document.getElementById('imageLightbox');
+            if (!modal || modal.classList.contains('hidden')) return;
+            if (e.key === 'Escape') closeLightbox(null, true);
+            if (e.key === 'ArrowLeft') changeLightboxImage(-1);
+            if (e.key === 'ArrowRight') changeLightboxImage(1);
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedReviews = JSON.parse(localStorage.getItem('user_reviews') || '[]');
+            savedReviews.reverse().forEach(review => renderReviewCard(review));
+            triggerRevealCheck();
         });
     </script>
 </body>
 </html>
-<!-- Footer / Contact Section (สไตล์ 71's Atelier Tattoo) -->
-<footer id="page-contact" class="bg-zinc-950 text-zinc-300 border-t border-zinc-800/80 pt-12 pb-8">
-    <div class="max-w-6xl mx-auto px-4">
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
-            
-            <!-- คอลัมน์ที่ 1: โลโก้ & รายละเอียดร้าน -->
-            <div class="space-y-4">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-amber-500 text-zinc-950 font-black flex items-center justify-center text-lg border-2 border-amber-400">71</div>
-                    <span class="font-bold text-lg text-zinc-100 tracking-wide">71's Atelier Tattoo</span>
-                </div>
-                <p class="text-xs text-zinc-400 leading-relaxed">
-                    #PRIVATE TATTOO STUDIO<br>
-                    สตูดิโอสักส่วนตัว บรรยากาศเป็นกันเอง สะอาด ปลอดภัย ออกแบบประณีตตามความต้องการของคุณ
-                </p>
-            </div>
-
-            <!-- คอลัมน์ที่ 2: เมนูลัด (Quick Links) -->
-            <div>
-                <h3 class="text-sm font-bold text-zinc-100 mb-4 border-b border-amber-500/40 pb-1 inline-block">เมนูลัด</h3>
-                <ul class="space-y-2 text-xs">
-                    <li><a href="#home" class="hover:text-amber-500 transition duration-200">หน้าแรก</a></li>
-                    <li><a href="#about" class="hover:text-amber-500 transition duration-200">เกี่ยวกับร้าน</a></li>
-                    <li><a href="#services" class="hover:text-amber-500 transition duration-200">บริการ & อัตราค่าบริการ</a></li>
-                    <li><a href="javascript:void(0)" onclick="switchPage('promotions')" class="hover:text-amber-500 transition duration-200">โปรโมชั่น</a></li>
-                    <li><a href="javascript:void(0)" onclick="switchPage('courses')" class="hover:text-amber-500 transition duration-200">คอร์สเรียนสัก</a></li>
-                    <li><a href="#gallery" class="hover:text-amber-500 transition duration-200">ผลงานสัก</a></li>
-                    <li><a href="#aftercare" class="hover:text-amber-500 transition duration-200">ข้อปฏิบัติก่อนสัก</a></li>
-                </ul>
-            </div>
-
-            <!-- คอลัมน์ที่ 3: ข้อมูลติดต่อ & เวลาทำการ -->
-            <div class="space-y-3">
-                <h3 class="text-sm font-bold text-zinc-100 mb-4 border-b border-amber-500/40 pb-1 inline-block">71's Atelier Studio</h3>
-                <p class="text-xs text-zinc-400 leading-relaxed">
-                    คลองหก ปทุมธานี<br>
-                    (ใกล้ มหาวิทยาลัยเทคโนโลยีราชมงคลธัญบุรี)
-                </p>
-                <div class="space-y-1.5 text-xs text-zinc-300 pt-2">
-                    <p class="flex items-center gap-2">
-                        <i data-lucide="clock" class="w-4 h-4 text-amber-500"></i>
-                        <span>เปิดบริการตามคิว นัดหมายล่วงหน้า</span>
-                    </p>
-                    <p class="flex items-center gap-2">
-                        <i data-lucide="map-pin" class="w-4 h-4 text-amber-500"></i>
-                        <span>อ.คลองหลวง จ.ปทุมธานี 12110</span>
-                    </p>
-                </div>
-            </div>
-
-            <!-- คอลัมน์ที่ 4: ช่องทางโซเชียลมีเดีย -->
-            <div>
-                <h3 class="text-sm font-bold text-zinc-100 mb-4 border-b border-amber-500/40 pb-1 inline-block">ติดตามผลงาน</h3>
-                <p class="text-xs text-zinc-400 mb-4">สอบถามราคา ปรึกษาแบบสัก หรือนัดคิวผ่านช่องทางออนไลน์</p>
-                
-                <div class="flex flex-wrap gap-3">
-    <!-- Facebook Page -->
-    <a href="https://www.facebook.com/profile.php?id=61564376957038" target="_blank" rel="noopener noreferrer" title="Facebook Page"
-       class="w-10 h-10 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-amber-400 hover:border-amber-500/50 hover:bg-zinc-800 transition duration-200">
-        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
-            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-        </svg>
-    </a>
-
-    <!-- Instagram -->
-    <a href="https://www.instagram.com/71s.atelier" target="_blank" rel="noopener noreferrer" title="Instagram"
-       class="w-10 h-10 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-amber-400 hover:border-amber-500/50 hover:bg-zinc-800 transition duration-200">
-        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
-            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
-        </svg>
-    </a>
-
-    <!-- LINE Official -->
-    <a href="https://line.me/ti/p/~@71satelier" target="_blank" rel="noopener noreferrer" title="LINE Official"
-       class="w-10 h-10 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-amber-400 hover:border-amber-500/50 hover:bg-zinc-800 transition duration-200">
-        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
-            <path d="M19.365 9.863c.349 0 .63.285.63.631 0 .348-.281.63-.63.63h-2.425v1.125h2.425c.349 0 .63.283.63.63 0 .348-.281.63-.63.63h-3.055c-.349 0-.63-.283-.63-.63V8.109c0-.348.281-.63.63-.63h3.055c.349 0 .63.282.63.63 0 .348-.281.63-.63.63h-2.425v1.124h2.425zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.412-.105-.53-.285l-2.222-3.212v2.835c0 .348-.282.63-.63.63-.349 0-.63-.282-.63-.63V8.109c0-.27.173-.51.43-.595.064-.022.133-.033.201-.033.21 0 .411.106.528.287l2.223 3.212V8.109c0-.348.282-.63.631-.63.348 0 .63.282.63.63v4.77zm-6.236 0c0 .348-.282.63-.63.63-.349 0-.63-.282-.63-.63V8.109c0-.348.281-.63.63-.63.348 0 .63.282.63.63v4.77zm-2.327 0c0 .348-.282.63-.63.63h-2.425c-.349 0-.63-.282-.63-.63V8.109c0-.348.281-.63.63-.63.348 0 .63.282.63.63v4.14h2.425c.348 0 .63.283.63.63zM24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08-.085.643-.388 2.513-.423 2.802-.057.472.217.925.689.925.267 0 .506-.153.673-.324 3.731-3.791 7.157-7.397 9.808-10.432C23.111 13.069 24 11.758 24 10.314z"/>
-        </svg>
-    </a>
-</div>
-            </div>
-
-        </div>
-
-        <!-- แท็บ ลิขสิทธิ์ ด้านล่างสุด -->
-        <div class="border-t border-zinc-900 pt-6 text-center text-xs text-zinc-500">
-            <p>© 2026 71's Atelier Tattoo. All rights reserved.</p>
-        </div>
-    </div>
-</footer>
-
-<!-- ========================================================================= -->
-<!-- ส่วนเสริมเพิ่มเติมด้านล่างสุด (ไม่แก้ไขโค้ดเก่า) : ระบบจองคิว LINE + ดูรูปขนาดใหญ่ -->
-<!-- ========================================================================= -->
-<style>
-    #page-about img, #page-gallery img, #page-promotions img, #reviewsGrid img {
-        cursor: zoom-in;
-    }
-</style>
-
-<!-- Lightbox Modal สำหรับกดดูรูปขนาดใหญ่ -->
-<div id="imageLightbox" class="fixed inset-0 z-[9999] hidden bg-black/90 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeLightbox(event)">
-    <button type="button" onclick="closeLightbox(event, true)" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-zinc-800/90 hover:bg-amber-500 text-zinc-100 hover:text-zinc-950 flex items-center justify-center text-2xl font-bold transition z-10 cursor-pointer" title="ปิด">&times;</button>
-    <button type="button" id="lightboxPrev" onclick="changeLightboxImage(-1, event)" class="absolute left-3 sm:left-6 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-zinc-800/80 hover:bg-amber-500 text-zinc-100 hover:text-zinc-950 flex items-center justify-center text-2xl font-bold transition z-10 cursor-pointer" title="รูปก่อนหน้า">&#8249;</button>
-    <div class="relative max-w-4xl max-h-[88vh] flex flex-col items-center justify-center" onclick="event.stopPropagation()">
-        <img id="lightboxImg" src="" alt="รูปขยายขนาดใหญ่" class="max-w-[90vw] max-h-[82vh] object-contain rounded-xl border border-zinc-700/80 shadow-2xl">
-        <p id="lightboxCounter" class="text-xs text-zinc-400 mt-3 font-medium"></p>
-    </div>
-    <button type="button" id="lightboxNext" onclick="changeLightboxImage(1, event)" class="absolute right-3 sm:right-6 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-zinc-800/80 hover:bg-amber-500 text-zinc-100 hover:text-zinc-950 flex items-center justify-center text-2xl font-bold transition z-10 cursor-pointer" title="รูปถัดไป">&#8250;</button>
-</div>
-
-<script>
-    // 1. ระบบส่งข้อมูลจองคิวเข้า LINE Official จริง
-    function sendToLine() {
-        const styleEl = document.getElementById('styleSelect');
-        const style = styleEl ? styleEl.options[styleEl.selectedIndex].text : '-';
-        const size = document.getElementById('sizeInput')?.value.trim();
-        const fullname = document.getElementById('name')?.value.trim();
-        const phone = document.getElementById('phone')?.value.trim();
-        const date = document.getElementById('date')?.value;
-        const timeSlot = document.getElementById('timeSlot')?.value;
-        const details = document.getElementById('detail')?.value.trim() || 'ไม่มีข้อมูลเพิ่มเติม';
-
-        if (!fullname || !phone || !date || !timeSlot) {
-            alert('กรุณากรอกข้อมูลที่มีเครื่องหมาย * ให้ครบถ้วน (ชื่อ, เบอร์โทร, วันที่ และเวลานัดคิว)');
-            return;
-        }
-
-        const sizeText = size ? `${size} ซม.` : 'ยังไม่ระบุ';
-
-        const message = `📌 รายละเอียดการจองคิวสัก (71's Atelier Tattoo)\n` +
-                        `--------------------------------\n` +
-                        `👤 ชื่อ-นามสกุล/ชื่อเล่น: ${fullname}\n` +
-                        `📞 เบอร์โทรศัพท์: ${phone}\n` +
-                        `📅 วันที่ต้องการเข้าสัก: ${date}\n` +
-                        `⏰ เวลานัดคิว: ${timeSlot} น.\n` +
-                        `🎨 สไตล์งานสัก: ${style}\n` +
-                        `📏 ขนาดโดยประมาณ: ${sizeText}\n` +
-                        `📝 รายละเอียด/Ref: ${details}\n` +
-                        `--------------------------------\n` +
-                        `ส่งข้อมูลจากเว็บไซต์ 71's Atelier Tattoo`;
-
-        const lineID = "@71satelier";
-        const lineUrl = `https://line.me/R/oaMessage/${lineID}/?${encodeURIComponent(message)}`;
-        window.open(lineUrl, '_blank');
-    }
-
-    // 2. ระบบคลิกดูรูปภาพขนาดใหญ่ (Lightbox)
-    let currentLightboxList = [];
-    let currentLightboxIndex = 0;
-
-    document.addEventListener('click', function(e) {
-        const img = e.target.closest('#page-about img, #page-gallery img, #page-promotions img, #reviewsGrid img');
-        if (!img) return;
-
-        const section = img.closest('section') || document.getElementById('reviewsGrid');
-        const imgsInSection = Array.from(section.querySelectorAll('img')).filter(el => el.style.display !== 'none');
-        
-        currentLightboxList = imgsInSection.map(el => el.src);
-        currentLightboxIndex = imgsInSection.indexOf(img);
-        if (currentLightboxIndex === -1) {
-            currentLightboxList = [img.src];
-            currentLightboxIndex = 0;
-        }
-
-        openLightbox();
-    });
-
-    function openLightbox() {
-        const modal = document.getElementById('imageLightbox');
-        const modalImg = document.getElementById('lightboxImg');
-        const counter = document.getElementById('lightboxCounter');
-        const prevBtn = document.getElementById('lightboxPrev');
-        const nextBtn = document.getElementById('lightboxNext');
-
-        modalImg.src = currentLightboxList[currentLightboxIndex];
-        if (currentLightboxList.length > 1) {
-            counter.textContent = `${currentLightboxIndex + 1} / ${currentLightboxList.length}`;
-            prevBtn.style.display = 'flex';
-            nextBtn.style.display = 'flex';
-        } else {
-            counter.textContent = '';
-            prevBtn.style.display = 'none';
-            nextBtn.style.display = 'none';
-        }
-
-        modal.classList.remove('hidden');
-        document.body.style.overflow = 'hidden';
-    }
-
-    function closeLightbox(event, force = false) {
-        if (force || (event && event.target.id === 'imageLightbox')) {
-            document.getElementById('imageLightbox').classList.add('hidden');
-            document.body.style.overflow = '';
-        }
-    }
-
-    function changeLightboxImage(step, event) {
-        if (event) event.stopPropagation();
-        if (currentLightboxList.length <= 1) return;
-        currentLightboxIndex = (currentLightboxIndex + step + currentLightboxList.length) % currentLightboxList.length;
-        openLightbox();
-    }
-
-    document.addEventListener('keydown', function(e) {
-        const modal = document.getElementById('imageLightbox');
-        if (!modal || modal.classList.contains('hidden')) return;
-        if (e.key === 'Escape') closeLightbox(null, true);
-        if (e.key === 'ArrowLeft') changeLightboxImage(-1);
-        if (e.key === 'ArrowRight') changeLightboxImage(1);
-    });
-</script>
