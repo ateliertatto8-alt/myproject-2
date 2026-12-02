@@ -1144,7 +1144,6 @@
             const styleEl = document.getElementById('styleSelect');
             const style = styleEl ? styleEl.options[styleEl.selectedIndex].text : '-';
             const size = document.getElementById('sizeInput')?.value.trim();
-            const estPrice = document.getElementById('estimatedPrice')?.innerText || '-';
             const fullname = document.getElementById('name')?.value.trim();
             const phone = document.getElementById('phone')?.value.trim();
             const date = document.getElementById('date')?.value;
@@ -1170,9 +1169,20 @@
                             `--------------------------------\n` +
                             `ส่งข้อมูลจากเว็บไซต์ 71's Atelier Tattoo`;
 
-            const lineID = "@71satelier";
-            const lineUrl = `https://line.me/R/oaMessage/${lineID}/?${encodeURIComponent(message)}`;
-            window.open(lineUrl, '_blank');
+            const lineUrl = "https://line.me/ti/p/gWiYcwguby";
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(message).then(() => {
+                    alert('✅ คัดลอกรายละเอียดการจองคิวเรียบร้อยแล้ว!\n\nกด "ตกลง (OK)" เพื่อเปิดแชท LINE ของร้าน จากนั้นกด "วาง (Paste)" ส่งให้ช่างได้เลยครับ');
+                    window.open(lineUrl, '_blank');
+                }).catch(() => {
+                    alert('กด "ตกลง (OK)" เพื่อเปิดแชท LINE ของร้านครับ');
+                    window.open(lineUrl, '_blank');
+                });
+            } else {
+                alert('กด "ตกลง (OK)" เพื่อเปิดแชท LINE ของร้านครับ');
+                window.open(lineUrl, '_blank');
+            }
         }
 
         // 5. ระบบรีวิวลูกค้า + แนบรูปภาพ
