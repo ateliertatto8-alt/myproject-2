@@ -966,7 +966,7 @@ function sendToLine() {
                class="flex items-center gap-4 p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800/80 hover:border-amber-500/50 transition group">
                 <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
                     <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
-                        <path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.412-.105-.53-.284l-2.03-2.909v2.535c0 .345-.282.63-.63.63-.345 0-.627-.285-.627-.63V8.108c0-.27.174-.51.432-.596.064-.021.132-.031.2-.031.21 0 .41.105.528.285l2.031 2.908V8.108c0-.345.282-.63.63-.63.345 0 .627.285.627.63v4.771zm-5.741 0c0 .345-.282.63-.63.63-.345 0-.627-.285-.627-.63V8.108c0-.345.282-.63.63-.63.345 0 .627.285.627.63v4.771zm-2.43 0c0 .345-.282.63-.627.63H4.326c-.345 0-.627-.285-.627-.63V8.108c0-.345.282-.63.627-.63.345 0 .627.285.627.63v4.141h1.756c.346 0 .627.285.627.63zM24 10.314c0-4.797-4.908-8.698-10.94-8.698C7.027 1.616 2 5.517 2 10.314c0 4.298 3.897 7.893 9.152 8.563.357.077.843.236.966.54.11.272.072.701.036 1.002-.061.503-.277 1.968-.311 2.389-.052.628.288.618.604.409 3.125-2.067 8.463-4.985 8.463-8.601-.001-.101.001-.202 0-.302z"/>
+                        <path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.412-.105-.53-.284l-2.03-2.909v2.535c0 .345-.282.63-.63.63-.345 0-.627-.285-.627-.63V8.108c0-.27.174-.51.432-.596.064-.021.132-.031.2-.031.21 0 .41.105.528.285l2.031 2.908V8.108c0-.345.282-.63.63-.63.345 0 .627.285.627.63v4.771zm-5.741 0c0 .345-.282.63-.63.63-.345 0-.627-.285-.627-.63V8.108c0-.345.282-.63.63-.63.345 0 .627.285.627.63v4.771zm-2.43 0c0 .345-.282.63-.627.63H4.326c-.345 0-.627-.285-.627-.63V8.108c0-.345.282-.63.627-.63.345 0 .627.285.627.63v4.14h1.756c.346 0 .627.285.627.63zM24 10.314c0-4.797-4.908-8.698-10.94-8.698C7.027 1.616 2 5.517 2 10.314c0 4.298 3.897 7.893 9.152 8.563.357.077.843.236.966.54.11.272.072.701.036 1.002-.061.503-.277 1.968-.311 2.389-.052.628.288.618.604.409 3.125-2.067 8.463-4.985 8.463-8.601-.001-.101.001-.202 0-.302z"/>
                     </svg>
                 </div>
                 <div class="flex flex-col justify-center">
@@ -1186,4 +1186,125 @@ function sendToLine() {
         </div>
     </div>
 </footer>
-```[cite: 1, 2, 3, 4, 7]
+
+<!-- ========================================================================= -->
+<!-- ส่วนเสริมเพิ่มเติมด้านล่างสุด (ไม่แก้ไขโค้ดเก่า) : ระบบจองคิว LINE + ดูรูปขนาดใหญ่ -->
+<!-- ========================================================================= -->
+<style>
+    #page-about img, #page-gallery img, #page-promotions img, #reviewsGrid img {
+        cursor: zoom-in;
+    }
+</style>
+
+<!-- Lightbox Modal สำหรับกดดูรูปขนาดใหญ่ -->
+<div id="imageLightbox" class="fixed inset-0 z-[9999] hidden bg-black/90 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeLightbox(event)">
+    <button type="button" onclick="closeLightbox(event, true)" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-zinc-800/90 hover:bg-amber-500 text-zinc-100 hover:text-zinc-950 flex items-center justify-center text-2xl font-bold transition z-10 cursor-pointer" title="ปิด">&times;</button>
+    <button type="button" id="lightboxPrev" onclick="changeLightboxImage(-1, event)" class="absolute left-3 sm:left-6 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-zinc-800/80 hover:bg-amber-500 text-zinc-100 hover:text-zinc-950 flex items-center justify-center text-2xl font-bold transition z-10 cursor-pointer" title="รูปก่อนหน้า">&#8249;</button>
+    <div class="relative max-w-4xl max-h-[88vh] flex flex-col items-center justify-center" onclick="event.stopPropagation()">
+        <img id="lightboxImg" src="" alt="รูปขยายขนาดใหญ่" class="max-w-[90vw] max-h-[82vh] object-contain rounded-xl border border-zinc-700/80 shadow-2xl">
+        <p id="lightboxCounter" class="text-xs text-zinc-400 mt-3 font-medium"></p>
+    </div>
+    <button type="button" id="lightboxNext" onclick="changeLightboxImage(1, event)" class="absolute right-3 sm:right-6 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-zinc-800/80 hover:bg-amber-500 text-zinc-100 hover:text-zinc-950 flex items-center justify-center text-2xl font-bold transition z-10 cursor-pointer" title="รูปถัดไป">&#8250;</button>
+</div>
+
+<script>
+    // 1. ระบบส่งข้อมูลจองคิวเข้า LINE Official จริง
+    function sendToLine() {
+        const styleEl = document.getElementById('styleSelect');
+        const style = styleEl ? styleEl.options[styleEl.selectedIndex].text : '-';
+        const size = document.getElementById('sizeInput')?.value.trim();
+        const fullname = document.getElementById('name')?.value.trim();
+        const phone = document.getElementById('phone')?.value.trim();
+        const date = document.getElementById('date')?.value;
+        const timeSlot = document.getElementById('timeSlot')?.value;
+        const details = document.getElementById('detail')?.value.trim() || 'ไม่มีข้อมูลเพิ่มเติม';
+
+        if (!fullname || !phone || !date || !timeSlot) {
+            alert('กรุณากรอกข้อมูลที่มีเครื่องหมาย * ให้ครบถ้วน (ชื่อ, เบอร์โทร, วันที่ และเวลานัดคิว)');
+            return;
+        }
+
+        const sizeText = size ? `${size} ซม.` : 'ยังไม่ระบุ';
+
+        const message = `📌 รายละเอียดการจองคิวสัก (71's Atelier Tattoo)\n` +
+                        `--------------------------------\n` +
+                        `👤 ชื่อ-นามสกุล/ชื่อเล่น: ${fullname}\n` +
+                        `📞 เบอร์โทรศัพท์: ${phone}\n` +
+                        `📅 วันที่ต้องการเข้าสัก: ${date}\n` +
+                        `⏰ เวลานัดคิว: ${timeSlot} น.\n` +
+                        `🎨 สไตล์งานสัก: ${style}\n` +
+                        `📏 ขนาดโดยประมาณ: ${sizeText}\n` +
+                        `📝 รายละเอียด/Ref: ${details}\n` +
+                        `--------------------------------\n` +
+                        `ส่งข้อมูลจากเว็บไซต์ 71's Atelier Tattoo`;
+
+        const lineID = "@71satelier";
+        const lineUrl = `https://line.me/R/oaMessage/${lineID}/?${encodeURIComponent(message)}`;
+        window.open(lineUrl, '_blank');
+    }
+
+    // 2. ระบบคลิกดูรูปภาพขนาดใหญ่ (Lightbox)
+    let currentLightboxList = [];
+    let currentLightboxIndex = 0;
+
+    document.addEventListener('click', function(e) {
+        const img = e.target.closest('#page-about img, #page-gallery img, #page-promotions img, #reviewsGrid img');
+        if (!img) return;
+
+        const section = img.closest('section') || document.getElementById('reviewsGrid');
+        const imgsInSection = Array.from(section.querySelectorAll('img')).filter(el => el.style.display !== 'none');
+        
+        currentLightboxList = imgsInSection.map(el => el.src);
+        currentLightboxIndex = imgsInSection.indexOf(img);
+        if (currentLightboxIndex === -1) {
+            currentLightboxList = [img.src];
+            currentLightboxIndex = 0;
+        }
+
+        openLightbox();
+    });
+
+    function openLightbox() {
+        const modal = document.getElementById('imageLightbox');
+        const modalImg = document.getElementById('lightboxImg');
+        const counter = document.getElementById('lightboxCounter');
+        const prevBtn = document.getElementById('lightboxPrev');
+        const nextBtn = document.getElementById('lightboxNext');
+
+        modalImg.src = currentLightboxList[currentLightboxIndex];
+        if (currentLightboxList.length > 1) {
+            counter.textContent = `${currentLightboxIndex + 1} / ${currentLightboxList.length}`;
+            prevBtn.style.display = 'flex';
+            nextBtn.style.display = 'flex';
+        } else {
+            counter.textContent = '';
+            prevBtn.style.display = 'none';
+            nextBtn.style.display = 'none';
+        }
+
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox(event, force = false) {
+        if (force || (event && event.target.id === 'imageLightbox')) {
+            document.getElementById('imageLightbox').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+    }
+
+    function changeLightboxImage(step, event) {
+        if (event) event.stopPropagation();
+        if (currentLightboxList.length <= 1) return;
+        currentLightboxIndex = (currentLightboxIndex + step + currentLightboxList.length) % currentLightboxList.length;
+        openLightbox();
+    }
+
+    document.addEventListener('keydown', function(e) {
+        const modal = document.getElementById('imageLightbox');
+        if (!modal || modal.classList.contains('hidden')) return;
+        if (e.key === 'Escape') closeLightbox(null, true);
+        if (e.key === 'ArrowLeft') changeLightboxImage(-1);
+        if (e.key === 'ArrowRight') changeLightboxImage(1);
+    });
+</script>
